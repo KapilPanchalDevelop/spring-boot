@@ -11,6 +11,7 @@ plugins {
 }
 
 repositories {
+	mavenLocal()
 	mavenCentral()
 	spring.mavenRepositoriesFor("${springFrameworkVersion}")
 	gradlePluginPortal()
@@ -51,6 +52,7 @@ dependencies {
 	implementation("org.springframework:spring-context")
 	implementation("org.springframework:spring-core")
 	implementation("org.springframework:spring-web")
+	implementation("org.springframework:spring-cqrs")
 	implementation("org.yaml:snakeyaml:${snakeYamlVersion}")
 	implementation("io.spring.gradle.nullability:nullability-plugin:${nullabilityPluginVersion}")
 	implementation("tools.jackson.core:jackson-databind")
