@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.test.mock.web;
@@ -27,7 +28,7 @@ import org.springframework.mock.web.MockServletContext;
  */
 public class SpringBootMockServletContext extends MockServletContext {
 
-	private static final String[] SPRING_BOOT_RESOURCE_LOCATIONS = new String[] { "classpath:META-INF/resources",
+	private static final String[] SPRING_BOOT_RESOURCE_LOCATIONS = { "classpath:META-INF/resources",
 			"classpath:resources", "classpath:static", "classpath:public" };
 
 	private final ResourceLoader resourceLoader;

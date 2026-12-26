@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server.autoconfigure.servlet;
@@ -11,10 +12,7 @@ import org.springframework.web.filter.ForwardedHeaderFilter;
  *
  * @author Andy Wilkinson
  * @since 4.0.0
- * @deprecated since 4.2.0 for removal in 4.4.0 in favor of
- * {@code org.springframework.boot.webmvc.autoconfigure.ForwardedHeaderFilterCustomizer}.
  */
-@Deprecated(since = "4.2.0", forRemoval = true)
 public interface ForwardedHeaderFilterCustomizer {
 
 	/**

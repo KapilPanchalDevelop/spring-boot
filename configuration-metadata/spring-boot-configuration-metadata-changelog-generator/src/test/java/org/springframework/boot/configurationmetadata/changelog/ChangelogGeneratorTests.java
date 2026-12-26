@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.configurationmetadata.changelog;
@@ -35,7 +36,7 @@ class ChangelogGeneratorTests {
 		File newJars = new File(this.temp, "2.0");
 		addJar(newJars, "sample-2.0.json");
 		File out = new File(this.temp, "changes.adoc");
-		String[] args = new String[] { oldJars.getAbsolutePath(), newJars.getAbsolutePath(), out.getAbsolutePath() };
+		String[] args = { oldJars.getAbsolutePath(), newJars.getAbsolutePath(), out.getAbsolutePath() };
 		ChangelogGenerator.main(args);
 		assertThat(out).usingCharset(StandardCharsets.UTF_8)
 			.hasSameTextualContentAs(new File("src/test/resources/sample.adoc"));

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.graphql.autoconfigure.reactive;
@@ -159,6 +160,30 @@ class GraphQlWebFluxAutoConfigurationTests {
 				.expectHeader()
 				.valueEquals("Allow", "POST");
 		});
+	}
+
+	@Test
+	void httpOptionsShouldAdvertiseAllowedMethods() {
+		testWithWebClient((client) -> client.options()
+			.uri("/graphql")
+			.exchange()
+			.expectStatus()
+			.isNoContent()
+			.expectHeader()
+			.valueEquals("Allow", "POST,OPTIONS"));
+	}
+
+	@Test
+	void httpOptionsShouldAdvertiseConfiguredMethods() {
+		this.contextRunner.withPropertyValues("spring.graphql.http.methods=GET,POST")
+			.run((context) -> testWithWebClient(context, (client) -> client.options()
+				.uri("/graphql")
+				.exchange()
+				.expectStatus()
+				.isNoContent()
+				.expectHeader()
+				.value("Allow",
+						(allow) -> assertThat(allow.split(",")).containsExactlyInAnyOrder("GET", "POST", "OPTIONS"))));
 	}
 
 	@Test

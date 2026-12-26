@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.converter.autoconfigure;
@@ -47,7 +48,8 @@ class KotlinSerializationHttpMessageConvertersConfiguration {
 			ClassLoader classLoader = resourceLoader.getClassLoader();
 			boolean hasAnyJsonSupport = ClassUtils.isPresent("tools.jackson.databind.json.JsonMapper", classLoader)
 					|| ClassUtils.isPresent("com.fasterxml.jackson.databind.ObjectMapper", classLoader)
-					|| ClassUtils.isPresent("com.google.gson.Gson", classLoader);
+					|| ClassUtils.isPresent("com.google.gson.Gson", classLoader)
+					|| ClassUtils.isPresent("jakarta.json.bind.Jsonb", classLoader);
 			this.converter = hasAnyJsonSupport ? new KotlinSerializationJsonHttpMessageConverter(json)
 					: new KotlinSerializationJsonHttpMessageConverter(json, (type) -> true);
 		}

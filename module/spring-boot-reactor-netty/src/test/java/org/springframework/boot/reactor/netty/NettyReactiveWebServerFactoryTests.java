@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.reactor.netty;
@@ -59,6 +60,7 @@ import static org.mockito.Mockito.mock;
  * @author Brian Clozel
  * @author Chris Bono
  * @author Moritz Halbritter
+ * @author Phillip Webb
  */
 class NettyReactiveWebServerFactoryTests extends AbstractReactiveWebServerFactoryTests {
 
@@ -128,26 +130,21 @@ class NettyReactiveWebServerFactoryTests extends AbstractReactiveWebServerFactor
 	}
 
 	@Test
-	void useForwardedHeaders() {
+	@SuppressWarnings("removal")
+	void deprecatedUseForwardedHeaders() {
 		NettyReactiveWebServerFactory factory = getFactory();
 		factory.setUseForwardHeaders(true);
-		assertForwardHeaderIsUsed(factory);
+		assertThat(getForwardedHeaderEchoResponse(factory, "X-Forwarded-Proto", "https")).isEqualTo("https");
 	}
 
 	@Test
-	void useRfcForwardHeader() {
-		NettyReactiveWebServerFactory factory = getFactory();
-		factory.setUseRfcForwardHeader(true);
-		assertRfcForwardHeaderIsUsed(factory);
-	}
-
-	@Test
-	void useForwardHeadersTakesPrecedenceOverUseRfcForwardHeader() {
+	@SuppressWarnings("removal")
+	void deprecatedUseForwardedHeadersWhenFalse() {
 		NettyReactiveWebServerFactory factory = getFactory();
 		factory.setUseForwardHeaders(true);
-		factory.setUseRfcForwardHeader(true);
-		assertForwardHeaderIsUsed(factory);
-		assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> assertRfcForwardHeaderIsUsed(factory));
+		factory.setUseForwardHeaders(false);
+		assertThat(factory.getForwardedRequestHeaders()).isNull();
+		assertThat(getForwardedHeaderEchoResponse(factory, "X-Forwarded-Proto", "https")).isEqualTo("http");
 	}
 
 	@Test

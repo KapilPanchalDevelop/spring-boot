@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.endpoint;
@@ -386,7 +387,7 @@ public interface SanitizingFunction {
 	private Predicate<SanitizableData> onKeyIgnoringCase(BiPredicate<String, String> predicate, String value) {
 		Assert.notNull(predicate, "'predicate' must not be null");
 		Assert.notNull(value, "'value' must not be null");
-		String lowerCaseValue = value.toLowerCase(Locale.getDefault());
+		String lowerCaseValue = value.toLowerCase(Locale.ROOT);
 		return (data) -> predicate.test(data.getLowerCaseKey(), lowerCaseValue);
 	}
 

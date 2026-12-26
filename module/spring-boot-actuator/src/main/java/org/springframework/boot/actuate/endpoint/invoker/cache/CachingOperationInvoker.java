@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.endpoint.invoker.cache;
@@ -176,7 +177,7 @@ public class CachingOperationInvoker implements OperationInvoker {
 
 	private static final class CacheKey {
 
-		private static final Class<?>[] CACHEABLE_TYPES = new Class<?>[] { ApiVersion.class, SecurityContext.class,
+		private static final Class<?>[] CACHEABLE_TYPES = { ApiVersion.class, SecurityContext.class,
 				WebServerNamespace.class };
 
 		private final ApiVersion apiVersion;

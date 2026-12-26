@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.client;
@@ -44,7 +45,7 @@ final class IpAddress {
 				return this.address.equals(address);
 			}
 			if (this.maskBitSize == 0) {
-				return true;
+				return this.address.getClass() == address.getClass();
 			}
 			byte[] ours = this.address.getAddress();
 			byte[] theirs = address.getAddress();

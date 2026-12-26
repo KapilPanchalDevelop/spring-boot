@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.validation;
@@ -79,10 +80,8 @@ class MessageSourceMessageInterpolator implements MessageInterpolator {
 				}
 				parentheses++;
 			}
-			else if (buf.charAt(i) == SUFFIX) {
-				if (parentheses > 0) {
-					parentheses--;
-				}
+			else if (buf.charAt(i) == SUFFIX && parentheses > 0) {
+				parentheses--;
 				endIndex = i;
 			}
 			if (parentheses == 0 && startIndex < endIndex) {

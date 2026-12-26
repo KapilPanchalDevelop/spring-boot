@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.reactor.netty.autoconfigure;
@@ -8,7 +9,6 @@ import java.time.Duration;
 
 import io.netty.channel.ChannelOption;
 
-import org.springframework.boot.cloud.CloudPlatform;
 import org.springframework.boot.context.properties.PropertyMapper;
 import org.springframework.boot.reactor.netty.NettyReactiveWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
@@ -27,15 +27,12 @@ import org.springframework.core.env.Environment;
 public class NettyReactiveWebServerFactoryCustomizer
 		implements WebServerFactoryCustomizer<NettyReactiveWebServerFactory>, Ordered {
 
-	private final Environment environment;
-
 	private final ServerProperties serverProperties;
 
 	private final NettyServerProperties nettyProperties;
 
 	public NettyReactiveWebServerFactoryCustomizer(Environment environment, ServerProperties serverProperties,
 			NettyServerProperties nettyProperties) {
-		this.environment = environment;
 		this.serverProperties = serverProperties;
 		this.nettyProperties = nettyProperties;
 	}
@@ -47,9 +44,6 @@ public class NettyReactiveWebServerFactoryCustomizer
 
 	@Override
 	public void customize(NettyReactiveWebServerFactory factory) {
-		if (getOrDeduceUseForwardHeaders()) {
-			configureForwardedSupport(factory);
-		}
 		PropertyMapper map = PropertyMapper.get();
 		map.from(this.nettyProperties::getConnectionTimeout)
 			.to((connectionTimeout) -> customizeConnectionTimeout(factory, connectionTimeout));
@@ -61,21 +55,6 @@ public class NettyReactiveWebServerFactoryCustomizer
 				.to((size) -> customizeHttp2MaxHeaderSize(factory, size.toBytes()));
 		}
 		customizeRequestDecoder(factory, map);
-	}
-
-	private boolean getOrDeduceUseForwardHeaders() {
-		if (this.serverProperties.getForwardHeadersStrategy() == null) {
-			CloudPlatform platform = CloudPlatform.getActive(this.environment);
-			return platform != null && platform.isUsingForwardHeaders();
-		}
-		return this.serverProperties.getForwardHeadersStrategy().equals(ServerProperties.ForwardHeadersStrategy.NATIVE);
-	}
-
-	private void configureForwardedSupport(NettyReactiveWebServerFactory factory) {
-		switch (this.nettyProperties.getForwardedHeaders().getHeaderFormat()) {
-			case X_FORWARDED -> factory.setUseForwardHeaders(true);
-			case STANDARD -> factory.setUseRfcForwardHeader(true);
-		}
 	}
 
 	private void customizeConnectionTimeout(NettyReactiveWebServerFactory factory, Duration connectionTimeout) {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.pulsar.autoconfigure;
@@ -41,6 +42,7 @@ import org.springframework.util.StringUtils;
  * @author Swamy Mavuri
  * @author Vedran Pavic
  */
+@SuppressWarnings("removal")
 final class PulsarPropertiesMapper {
 
 	private static final JsonWriter<Map<String, String>> jsonWriter = JsonWriter

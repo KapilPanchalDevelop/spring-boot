@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.logging.logback;
@@ -75,8 +76,7 @@ class GraylogExtendedLogFormatStructuredLogFormatter extends JsonWriterStructure
 			JsonWriter.Members<ILoggingEvent> members) {
 		Extractor extractor = new Extractor(stackTracePrinter, throwableProxyConverter);
 		members.add("version", "1.1");
-		members.add("short_message", ILoggingEvent::getFormattedMessage)
-			.as(GraylogExtendedLogFormatStructuredLogFormatter::getMessageText);
+		members.add("short_message", GraylogExtendedLogFormatStructuredLogFormatter::getMessageText);
 		members.add("timestamp", ILoggingEvent::getTimeStamp)
 			.as(GraylogExtendedLogFormatStructuredLogFormatter::formatTimeStamp);
 		members.add("level", LevelToSyslogSeverity::convert);
@@ -96,8 +96,9 @@ class GraylogExtendedLogFormatStructuredLogFormatter extends JsonWriterStructure
 			.usingMembers((throwableMembers) -> throwableMembers(throwableMembers, extractor));
 	}
 
-	private static String getMessageText(String formattedMessage) {
+	private static String getMessageText(ILoggingEvent event) {
 		// Always return text as a blank message will lead to a error as of Graylog v6
+		String formattedMessage = event.getFormattedMessage();
 		return (!StringUtils.hasText(formattedMessage)) ? "(blank)" : formattedMessage;
 	}
 

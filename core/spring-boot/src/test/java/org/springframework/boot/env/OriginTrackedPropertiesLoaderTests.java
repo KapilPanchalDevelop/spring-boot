@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.env;
@@ -244,6 +245,22 @@ class OriginTrackedPropertiesLoaderTests {
 	}
 
 	@Test
+	void loadWhenMultiDocumentWithTrailingWhitespaceAndIndentedNextLineLoadsFollowingProperties() throws IOException {
+		String content = "a=a\n#--- \n  b=b";
+		List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes())).load(null);
+		assertThat(loaded).hasSize(2);
+		assertThat(loaded.get(1).asMap()).containsOnlyKeys("b");
+		assertThat(getValue(loaded.get(1).asMap().get("b"))).isEqualTo("b");
+	}
+
+	@Test
+	void loadWhenMultiDocumentWithTrailingWhitespaceTracksLocationOfFollowingProperties() throws IOException {
+		String content = "a=a\n#--- \nb=b";
+		List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes())).load(null);
+		assertThat(getLocation(loaded.get(1).asMap().get("b"))).isEqualTo("3:3");
+	}
+
+	@Test
 	void loadWhenMultiDocumentWithPoundPrefixAndTrailingCharsLoadsSingleDoc() throws IOException {
 		String content = "a=a\n#--- \tcomment\nb=b";
 		List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes())).load(null);
@@ -259,12 +276,38 @@ class OriginTrackedPropertiesLoaderTests {
 
 	@Test
 	void loadWhenMultiDocumentSeparatorPrefixDifferentFromCommentPrefixLoadsMultiDoc() throws IOException {
-		String[] contents = new String[] { "a=a\n# comment\n!---\nb=b", "a=a\n! comment\n#---\nb=b" };
+		String[] contents = { "a=a\n# comment\n!---\nb=b", "a=a\n! comment\n#---\nb=b" };
 		for (String content : contents) {
 			List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes()))
 				.load(null);
 			assertThat(loaded).hasSize(2);
 		}
+	}
+
+	@Test
+	void loadWhenCommentEndsWithBackslashLoadsFollowingProperties() throws IOException {
+		String content = "#\\\nkey=value";
+		List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes())).load(null);
+		assertThat(loaded).hasSize(1);
+		Map<String, OriginTrackedValue> map = loaded.get(0).asMap();
+		assertThat(map).containsOnlyKeys("key");
+		assertThat(getValue(map.get("key"))).isEqualTo("value");
+	}
+
+	@Test
+	void loadWhenCommentWithExclamationPrefixEndsWithBackslashLoadsFollowingProperties() throws IOException {
+		String content = "!\\\nkey=value";
+		List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes())).load(null);
+		assertThat(loaded).hasSize(1);
+		assertThat(loaded.get(0).asMap()).containsOnlyKeys("key");
+	}
+
+	@Test
+	void loadWhenDocumentSeparatorEndsWithBackslashLoadsSingleDocument() throws IOException {
+		String content = "a=a\n#---\\\nb=b";
+		List<Document> loaded = new OriginTrackedPropertiesLoader(new ByteArrayResource(content.getBytes())).load(null);
+		assertThat(loaded).hasSize(1);
+		assertThat(loaded.get(0).asMap()).containsOnlyKeys("a", "b");
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.docker.compose;
@@ -15,6 +16,7 @@ import org.springframework.util.StringUtils;
  * ClickHouse environment details.
  *
  * @author Stephane Nicoll
+ * @author MyungJoo Song
  */
 class ClickHouseEnvironment {
 
@@ -25,6 +27,7 @@ class ClickHouseEnvironment {
 	private final String database;
 
 	ClickHouseEnvironment(Map<String, @Nullable String> env) {
+		Assert.state(!env.containsKey("CLICKHOUSE_PASSWORD_FILE"), "CLICKHOUSE_PASSWORD_FILE is not supported");
 		this.username = extractUsername(env);
 		this.password = extractPassword(env);
 		this.database = extractDatabase(env);

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.loader.zip;
@@ -126,7 +127,7 @@ record ZipEndOfCentralDirectoryRecord(short numberOfThisDisk, short diskWhereCen
 	}
 
 	private static int findInBuffer(ByteBuffer buffer) {
-		for (int pos = buffer.limit() - 4; pos >= 0; pos--) {
+		for (int pos = buffer.limit() - MINIMUM_SIZE; pos >= 0; pos--) {
 			buffer.position(pos);
 			if (buffer.getInt() == SIGNATURE) {
 				return pos;

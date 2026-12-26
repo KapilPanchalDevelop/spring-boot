@@ -1,12 +1,13 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.context.properties;
 
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.jspecify.annotations.Nullable;
 
@@ -27,7 +28,7 @@ import org.springframework.util.Assert;
  */
 public class BoundConfigurationProperties {
 
-	private final Map<ConfigurationPropertyName, ConfigurationProperty> properties = new LinkedHashMap<>();
+	private final Map<ConfigurationPropertyName, ConfigurationProperty> properties = new ConcurrentHashMap<>();
 
 	/**
 	 * The bean name that this class is registered with.

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.validation.beanvalidation;
@@ -44,6 +45,21 @@ class MethodValidationExcludeFilterTests {
 		MethodValidationExcludeFilter filter = MethodValidationExcludeFilter.byAnnotation(Indicator.class,
 				SearchStrategy.DIRECT);
 		assertThat(filter.isExcluded(AnnotatedSuperClass.class)).isFalse();
+	}
+
+	@Test
+	void byAnnotationWithSameArgumentsReturnsEqualFilters() {
+		MethodValidationExcludeFilter filter = MethodValidationExcludeFilter.byAnnotation(Indicator.class);
+		MethodValidationExcludeFilter other = MethodValidationExcludeFilter.byAnnotation(Indicator.class);
+		assertThat(filter).isEqualTo(other).hasSameHashCodeAs(other).hasToString(other.toString());
+	}
+
+	@Test
+	void byAnnotationWithDifferentSearchStrategyReturnsDifferentFilters() {
+		MethodValidationExcludeFilter filter = MethodValidationExcludeFilter.byAnnotation(Indicator.class);
+		MethodValidationExcludeFilter other = MethodValidationExcludeFilter.byAnnotation(Indicator.class,
+				SearchStrategy.DIRECT);
+		assertThat(filter).isNotEqualTo(other).doesNotHaveToString(other.toString());
 	}
 
 	static class Plain {

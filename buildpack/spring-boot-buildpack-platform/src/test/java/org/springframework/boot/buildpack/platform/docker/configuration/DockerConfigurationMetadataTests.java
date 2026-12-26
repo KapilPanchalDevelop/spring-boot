@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.buildpack.platform.docker.configuration;
@@ -100,6 +101,17 @@ class DockerConfigurationMetadataTests extends AbstractJsonTests {
 		assertThat(config.getConfiguration().getCredsStore()).isNull();
 		assertThat(config.getContext().getDockerHost()).isNull();
 		assertThat(config.getContext().isTlsVerify()).isFalse();
+	}
+
+	@Test
+	void configWithNonAsciiAuthIsDecodedAsUtf8() throws Exception {
+		this.environment.put("DOCKER_CONFIG", pathToResource("with-non-ascii-auth/config.json"));
+		DockerConfigurationMetadata metadata = DockerConfigurationMetadata.from(this.environment::get);
+		DockerConfig configuration = metadata.getConfiguration();
+		assertThat(configuration.getAuths()).hasEntrySatisfying("https://index.docker.io/v1/", (auth) -> {
+			assertThat(auth.getUsername()).isEqualTo("user");
+			assertThat(auth.getPassword()).isEqualTo("pässwörd€");
+		});
 	}
 
 	@Test

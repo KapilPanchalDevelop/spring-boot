@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.endpoint.web.annotation;
@@ -214,6 +215,19 @@ public abstract class AbstractWebEndpointIntegrationTests<T extends Configurable
 	}
 
 	@Test
+	void matchAllRemainingPathsSelectorShouldMatchFullPathIgnoringMatrixParameters() {
+		load(MatchAllRemainingEndpointConfiguration.class,
+				(client) -> client.get()
+					.uri("/matchallremaining/one/two/three;matrix=example")
+					.exchange()
+					.expectStatus()
+					.isOk()
+					.expectBody()
+					.jsonPath("selection")
+					.isEqualTo("one|two|three"));
+	}
+
+	@Test
 	void matchAllRemainingPathsSelectorShouldDecodePath() {
 		load(MatchAllRemainingEndpointConfiguration.class,
 				(client) -> client.get()
@@ -224,6 +238,19 @@ public abstract class AbstractWebEndpointIntegrationTests<T extends Configurable
 					.expectBody()
 					.jsonPath("selection")
 					.isEqualTo("one|two three"));
+	}
+
+	@Test
+	void matchAllRemainingPathsSelectorShouldNotUseQueryParameterForPath() {
+		load(MatchAllRemainingEndpointConfiguration.class,
+				(client) -> client.get()
+					.uri("/matchallremaining/?selection=one")
+					.exchange()
+					.expectStatus()
+					.isOk()
+					.expectBody()
+					.jsonPath("selection")
+					.isEqualTo(""));
 	}
 
 	@Test

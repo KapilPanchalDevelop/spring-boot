@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.metrics.docker.compose.otlp;
@@ -48,7 +49,7 @@ class OpenTelemetryMetricsDockerComposeConnectionDetailsFactory
 		private OpenTelemetryMetricsDockerComposeConnectionDetails(RunningService source) {
 			super(source);
 			this.host = source.host();
-			this.port = source.ports().get(OTLP_PORT);
+			this.port = source.ports().getTcp(OTLP_PORT);
 			this.sslBundle = getSslBundle(source);
 		}
 

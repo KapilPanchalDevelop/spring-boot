@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.mongodb.docker.compose;
@@ -58,21 +59,22 @@ class MongoDockerComposeConnectionDetailsFactory extends DockerComposeConnection
 
 		private ConnectionString buildConnectionString(RunningService service) {
 			MongoEnvironment environment = new MongoEnvironment(service.env());
+			String username = environment.getUsername();
+			String password = environment.getPassword();
+			String database = environment.getDatabase();
 			StringBuilder builder = new StringBuilder("mongodb://");
-			if (environment.getUsername() != null) {
-				builder.append(encode(environment.getUsername()));
+			if (username != null) {
+				builder.append(encode(username));
 				builder.append(":");
-				builder.append((environment.getPassword() != null) ? encode(environment.getPassword()) : "");
+				builder.append((password != null) ? encode(password) : "");
 				builder.append("@");
 			}
 			builder.append(service.host());
 			builder.append(":");
-			builder.append(service.ports().get(MONGODB_PORT));
+			builder.append(service.ports().getTcp(MONGODB_PORT));
 			builder.append("/");
-			builder.append((environment.getDatabase() != null) ? environment.getDatabase() : "test");
-			if (environment.getUsername() != null) {
-				builder.append("?authSource=admin");
-			}
+			builder.append((database != null) ? encode(database) : "test");
+			builder.append((username != null) ? "?authSource=admin" : "");
 			return new ConnectionString(builder.toString());
 		}
 

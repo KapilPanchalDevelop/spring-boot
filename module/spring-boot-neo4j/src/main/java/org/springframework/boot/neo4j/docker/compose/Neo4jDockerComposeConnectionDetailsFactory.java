@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.neo4j.docker.compose;
@@ -49,7 +50,7 @@ class Neo4jDockerComposeConnectionDetailsFactory extends DockerComposeConnection
 			super(service);
 			Neo4jEnvironment neo4jEnvironment = new Neo4jEnvironment(service.env());
 			this.authToken = neo4jEnvironment.getAuthToken();
-			this.uri = URI.create("neo4j://%s:%d".formatted(service.host(), service.ports().get(BOLT_PORT)));
+			this.uri = URI.create("neo4j://%s:%d".formatted(service.host(), service.ports().getTcp(BOLT_PORT)));
 		}
 
 		@Override

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.autoconfigure;
@@ -54,8 +55,10 @@ public final class DataSourceTransactionManagerAutoConfiguration {
 		}
 
 		private DataSourceTransactionManager createTransactionManager(Environment environment, DataSource dataSource) {
-			return environment.getProperty("spring.dao.exceptiontranslation.enabled", Boolean.class, Boolean.TRUE)
-					? new JdbcTransactionManager(dataSource) : new DataSourceTransactionManager(dataSource);
+			boolean translateExceptions = environment.getProperty("spring.persistence.exceptiontranslation.enabled",
+					Boolean.class, Boolean.TRUE);
+			return translateExceptions ? new JdbcTransactionManager(dataSource)
+					: new DataSourceTransactionManager(dataSource);
 		}
 
 	}

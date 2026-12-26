@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.tomcat;
@@ -38,6 +39,13 @@ public interface ConfigurableTomcatWebServerFactory extends ConfigurableWebServe
 	 * @param delay the delay in seconds
 	 */
 	void setBackgroundProcessorDelay(int delay);
+
+	/**
+	 * Sets the remote IP configuration.
+	 * @param remoteIp the remote IP configuration or {@code null} for defaults.
+	 * @since 4.2.0
+	 */
+	void setRemoteIp(@Nullable RemoteIp remoteIp);
 
 	/**
 	 * Add {@link Valve}s that should be applied to the Tomcat {@link Engine}.

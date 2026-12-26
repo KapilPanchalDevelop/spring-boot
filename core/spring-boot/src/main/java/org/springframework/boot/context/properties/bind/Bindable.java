@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.context.properties.bind;
@@ -170,7 +171,7 @@ public final class Bindable<T> {
 	 */
 	public Bindable<T> withAnnotations(Annotation @Nullable ... annotations) {
 		return new Bindable<>(this.type, this.boxedType, this.value,
-				(annotations != null) ? annotations : NO_ANNOTATIONS, NO_BIND_RESTRICTIONS, this.bindMethod);
+				(annotations != null) ? annotations : NO_ANNOTATIONS, this.bindRestrictions, this.bindMethod);
 	}
 
 	/**

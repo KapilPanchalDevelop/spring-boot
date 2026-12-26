@@ -1,13 +1,12 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 pluginManagement {
-	evaluate(new File("${rootDir}/buildSrc/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
 		mavenCentral()
 		gradlePluginPortal()
-		spring.mavenRepositories()
 	}
 	resolutionStrategy {
 		eachPlugin {
@@ -455,6 +454,7 @@ include ":smoke-test:spring-boot-smoke-test-property-validation"
 include ":smoke-test:spring-boot-smoke-test-pulsar"
 include ":smoke-test:spring-boot-smoke-test-quartz"
 include ":smoke-test:spring-boot-smoke-test-rabbitmq"
+include ":smoke-test:spring-boot-smoke-test-rabbitmq-multiple"
 include ":smoke-test:spring-boot-smoke-test-reactive-oauth2-client"
 include ":smoke-test:spring-boot-smoke-test-reactive-oauth2-resource-server"
 include ":smoke-test:spring-boot-smoke-test-restclient"

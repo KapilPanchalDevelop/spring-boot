@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server;
@@ -49,6 +50,28 @@ class MimeMappingsTests {
 		mappings.add("baz", "bar");
 		assertThat(clone.get("foo")).isEqualTo("bar");
 		assertThat(clone.get("baz")).isNull();
+	}
+
+	@Test
+	void createFromDefault() {
+		MimeMappings clone = new MimeMappings(MimeMappings.DEFAULT);
+		assertThat(clone).hasSameSizeAs(MimeMappings.DEFAULT);
+		assertThat(clone.get("html")).isEqualTo("text/html");
+		clone.add("foo", "bar");
+		assertThat(MimeMappings.DEFAULT.get("foo")).isNull();
+	}
+
+	@Test
+	void makeUnmodifiableFromDefault() {
+		MimeMappings unmodifiable = MimeMappings.unmodifiableMappings(MimeMappings.DEFAULT);
+		assertThat(unmodifiable.get("html")).isEqualTo("text/html");
+	}
+
+	@Test
+	void equalsIsSymmetricWithDefault() {
+		MimeMappings clone = new MimeMappings(MimeMappings.DEFAULT);
+		assertThat(clone).isEqualTo(MimeMappings.DEFAULT);
+		assertThat(MimeMappings.DEFAULT).isEqualTo(clone);
 	}
 
 	@Test

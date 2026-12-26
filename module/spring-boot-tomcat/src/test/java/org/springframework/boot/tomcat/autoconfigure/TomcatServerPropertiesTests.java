@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.tomcat.autoconfigure;
@@ -130,6 +131,12 @@ class TomcatServerPropertiesTests {
 	}
 
 	@Test
+	void testCustomizeTomcatMaxLocaleCount() {
+		bind("server.tomcat.max-locale-count", "20");
+		assertThat(this.properties.getMaxLocaleCount()).isEqualTo(20);
+	}
+
+	@Test
 	void testCustomizeTomcatMinSpareThreads() {
 		bind("server.tomcat.threads.min-spare", "10");
 		assertThat(this.properties.getThreads().getMinSpare()).isEqualTo(10);
@@ -163,6 +170,11 @@ class TomcatServerPropertiesTests {
 	@Test
 	void tomcatMaxParameterCountMatchesConnectorDefault() {
 		assertThat(this.properties.getMaxParameterCount()).isEqualTo(getDefaultConnector().getMaxParameterCount());
+	}
+
+	@Test
+	void tomcatMaxLocaleCountMatchesConnectorDefault() {
+		assertThat(this.properties.getMaxLocaleCount()).isEqualTo(getDefaultConnector().getMaxLocaleCount());
 	}
 
 	@Test

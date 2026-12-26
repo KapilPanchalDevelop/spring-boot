@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.artemis.docker.compose;
@@ -34,7 +35,7 @@ class ArtemisDockerComposeConnectionDetailsFactory
 	}
 
 	/**
-	 * {@link ArtemisConnectionDetails} backed by a {@code artemis}
+	 * {@link ArtemisConnectionDetails} backed by an {@code artemis}
 	 * {@link RunningService}.
 	 */
 	static class ArtemisDockerComposeConnectionDetails extends DockerComposeConnectionDetails
@@ -47,7 +48,7 @@ class ArtemisDockerComposeConnectionDetailsFactory
 		protected ArtemisDockerComposeConnectionDetails(RunningService service) {
 			super(service);
 			this.environment = new ArtemisEnvironment(service.env());
-			this.brokerUrl = "tcp://" + service.host() + ":" + service.ports().get(ACTIVEMQ_PORT);
+			this.brokerUrl = "tcp://" + service.host() + ":" + service.ports().getTcp(ACTIVEMQ_PORT);
 		}
 
 		@Override

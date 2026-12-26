@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.amqp.docker.compose;
@@ -14,7 +15,7 @@ import org.springframework.boot.docker.compose.service.connection.DockerComposeC
 
 /**
  * {@link DockerComposeConnectionDetailsFactory} to create {@link AmqpConnectionDetails}
- * for a {@code artemis} service.
+ * for an {@code artemis} service.
  *
  * @author Stephane Nicoll
  */

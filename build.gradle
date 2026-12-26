@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 plugins {
@@ -28,7 +29,44 @@ subprojects {
 				includeGroup "net.shibboleth"
 			}
 		}
-		spring.mavenRepositories()
+		if (System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_URL?.length() > 0) {
+			maven {
+				name = "spring-release-train"
+				url = System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_URL
+				credentials {
+					username = System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_USERNAME
+					password = System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_PASSWORD
+				}
+			}
+		}
+		if (System.env.COMMERCIAL_RELEASE_REPO_URL?.length() > 0) {
+			maven {
+				name = "spring-commercial-release"
+				url = System.env.COMMERCIAL_RELEASE_REPO_URL
+				allowInsecureProtocol = (System.env.ALLOW_INSECURE_COMMERCIAL_REPO ?: false)
+				credentials {
+					username = System.env.COMMERCIAL_REPO_USERNAME
+					password = System.env.COMMERCIAL_REPO_PASSWORD
+				}
+			}
+		}
+		if (version.endsWith('-SNAPSHOT')) {
+			if (System.env.COMMERCIAL_SNAPSHOT_REPO_URL?.length() > 0) {
+				maven {
+					name = "spring-commercial-snapshot"
+					url = System.env.COMMERCIAL_SNAPSHOT_REPO_URL
+					allowInsecureProtocol = (System.env.ALLOW_INSECURE_COMMERCIAL_REPO ?: false)
+					credentials {
+						username = System.env.COMMERCIAL_REPO_USERNAME
+						password = System.env.COMMERCIAL_REPO_PASSWORD
+					}
+				}
+			}
+			maven {
+				name = "spring-oss-snapshot"
+				url = "https://repo.spring.io/snapshot/"
+			}
+		}
 	}
 
 	configurations.all {

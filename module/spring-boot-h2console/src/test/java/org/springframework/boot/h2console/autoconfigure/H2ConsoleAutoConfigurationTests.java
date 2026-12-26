@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.h2console.autoconfigure;
@@ -85,6 +86,16 @@ class H2ConsoleAutoConfigurationTests {
 	@Test
 	void customPathWithTrailingSlash() {
 		this.contextRunner.withPropertyValues("spring.h2.console.enabled=true", "spring.h2.console.path=/custom/")
+			.run((context) -> {
+				assertThat(context).hasSingleBean(ServletRegistrationBean.class);
+				ServletRegistrationBean<?> registrationBean = context.getBean(ServletRegistrationBean.class);
+				assertThat(registrationBean.getUrlMappings()).contains("/custom/*");
+			});
+	}
+
+	@Test
+	void customPathWithMultipleTrailingSlashes() {
+		this.contextRunner.withPropertyValues("spring.h2.console.enabled=true", "spring.h2.console.path=/custom///")
 			.run((context) -> {
 				assertThat(context).hasSingleBean(ServletRegistrationBean.class);
 				ServletRegistrationBean<?> registrationBean = context.getBean(ServletRegistrationBean.class);

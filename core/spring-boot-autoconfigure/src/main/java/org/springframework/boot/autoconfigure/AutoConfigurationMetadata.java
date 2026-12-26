@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.autoconfigure;
@@ -63,7 +64,7 @@ public interface AutoConfigurationMetadata {
 	@Nullable Set<String> getSet(String className, String key, @Nullable Set<String> defaultValue);
 
 	/**
-	 * Get an {@link String} value from the meta-data.
+	 * Get a {@link String} value from the meta-data.
 	 * @param className the source class
 	 * @param key the meta-data key
 	 * @return the meta-data value or {@code null}
@@ -71,7 +72,7 @@ public interface AutoConfigurationMetadata {
 	@Nullable String get(String className, String key);
 
 	/**
-	 * Get an {@link String} value from the meta-data.
+	 * Get a {@link String} value from the meta-data.
 	 * @param className the source class
 	 * @param key the meta-data key
 	 * @param defaultValue the default value

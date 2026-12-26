@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.gradle.plugin;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.TestTemplate;
 
 import org.springframework.boot.gradle.junit.GradleCompatibility;
@@ -60,6 +62,7 @@ class ProtobufPluginActionIntegrationTests {
 	}
 
 	@TestTemplate
+	@Disabled("Protobuf plugin's dependency resoultion is not offline repository compatible")
 	void generatesProtoSourcesWhenProtobufJavaProvidesProtocVersion() throws IOException {
 		File proto = new File(this.gradleBuild.getProjectDir(), "src/main/proto/example.proto");
 		proto.getParentFile().mkdirs();

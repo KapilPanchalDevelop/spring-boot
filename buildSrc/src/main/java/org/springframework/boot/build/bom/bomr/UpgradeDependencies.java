@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.bom.bomr;
@@ -202,6 +203,16 @@ public abstract class UpgradeDependencies extends DefaultTask {
 					"Unknown label" + suffix + ": " + StringUtils.collectionToCommaDelimitedString(unknownLabels));
 		}
 		return issueLabels;
+	}
+
+	/**
+	 * Load the {@link ReleaseTrain} specified by {@code --release-train}, if any.
+	 * @return the release train or {@code null} if no release train was specified
+	 */
+	protected ReleaseTrain loadReleaseTrain() {
+		String releaseTrain = getReleaseTrain().getOrNull();
+		return (releaseTrain != null) ? new ReleaseTrain(createGitHub("bomr.github.release-train-token"), releaseTrain)
+				: null;
 	}
 
 	protected GitHub createGitHub(String passwordProperty) {

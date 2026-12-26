@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.client;
@@ -543,6 +544,20 @@ class InetAddressFilterTests {
 			InetAddressFilter filter = InetAddressFilter.internalAddresses();
 			assertThat(filter).doesNotMatch("0000:0000:0000:0000:0000:0000:0000:0000");
 			assertThat(filter).doesNotMatch("::");
+		}
+
+		@Test
+		void ipv4TestingIpv6() {
+			InetAddressFilter filter = InetAddressFilter.of("0.0.0.0/0");
+			assertThat(filter).matches("0.0.0.0");
+			assertThat(filter).doesNotMatch("::1");
+		}
+
+		@Test
+		void ipv6TestingIpv4() {
+			InetAddressFilter filter = InetAddressFilter.of("::0/0");
+			assertThat(filter).matches("::1");
+			assertThat(filter).doesNotMatch("0.0.0.0");
 		}
 
 	}

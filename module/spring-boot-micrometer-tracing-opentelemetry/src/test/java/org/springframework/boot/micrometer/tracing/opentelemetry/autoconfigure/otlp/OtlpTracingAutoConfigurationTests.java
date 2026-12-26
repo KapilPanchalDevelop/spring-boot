@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure.otlp;
@@ -341,6 +342,21 @@ class OtlpTracingAutoConfigurationTests {
 				assertThat(exporter).extracting("delegate.grpcSender.client.x509TrustManager")
 					.isInstanceOf(X509TrustManager.class);
 			});
+	}
+
+	@Test
+	@WithPackageResources("test.jks")
+	void whenHasSslBundleWithOptionsFailsToStart() {
+		this.contextRunner.withConfiguration(AutoConfigurations.of(SslAutoConfiguration.class))
+			.withPropertyValues(
+					"management.opentelemetry.tracing.export.otlp.endpoint=https://localhost:4318/v1/traces",
+					"management.opentelemetry.tracing.export.otlp.ssl.bundle=mybundle",
+					"spring.ssl.bundle.jks.mybundle.truststore.location=classpath:test.jks",
+					"spring.ssl.bundle.jks.mybundle.options.enabled-protocols=TLSv1.3")
+			.run((context) -> assertThat(context).getFailure()
+				.rootCause()
+				.isInstanceOf(IllegalStateException.class)
+				.hasMessage("SSL options cannot be specified with OTLP tracing"));
 	}
 
 	@Test

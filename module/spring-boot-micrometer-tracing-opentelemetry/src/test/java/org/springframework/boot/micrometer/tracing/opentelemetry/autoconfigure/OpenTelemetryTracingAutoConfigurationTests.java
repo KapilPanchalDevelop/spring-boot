@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.tracing.opentelemetry.autoconfigure;
@@ -369,18 +370,12 @@ class OpenTelemetryTracingAutoConfigurationTests {
 
 	@Test
 	void shouldConfigureRemoteAndTaggedFields() {
-		this.contextRunner
-			.withPropertyValues("management.tracing.baggage.remote-fields=r1",
-					"management.tracing.baggage.tag-fields=t1")
-			.run((context) -> {
-				CompositeTextMapPropagator propagator = context.getBean(CompositeTextMapPropagator.class);
-				assertThat(propagator).extracting("baggagePropagator.baggageManager.remoteFields")
-					.asInstanceOf(InstanceOfAssertFactories.list(String.class))
-					.containsExactly("r1");
-				assertThat(propagator).extracting("baggagePropagator.baggageManager.tagFields")
-					.asInstanceOf(InstanceOfAssertFactories.list(String.class))
-					.containsExactly("t1");
-			});
+		this.contextRunner.withPropertyValues("management.tracing.baggage.remote-fields=r1").run((context) -> {
+			CompositeTextMapPropagator propagator = context.getBean(CompositeTextMapPropagator.class);
+			assertThat(propagator).extracting("baggagePropagator.remoteFields")
+				.asInstanceOf(InstanceOfAssertFactories.list(String.class))
+				.containsExactly("r1");
+		});
 	}
 
 	@Test

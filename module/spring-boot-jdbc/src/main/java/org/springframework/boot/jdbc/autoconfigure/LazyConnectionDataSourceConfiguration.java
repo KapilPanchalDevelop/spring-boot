@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.autoconfigure;
@@ -54,7 +55,8 @@ class LazyConnectionDataSourceConfiguration {
 		public @Nullable Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
 			if (beanName.equals("dataSource") && bean instanceof DataSource dataSource) {
 				this.mbeanExporter.ifAvailable((exporter) -> {
-					if (JmxUtils.isMBean(dataSource.getClass())) {
+					if (JmxUtils.isMBean(dataSource.getClass())
+							&& !DataSourceJmxConfiguration.registersItsOwnMBeans(dataSource)) {
 						exporter.registerManagedResource(dataSource, beanName);
 					}
 				});

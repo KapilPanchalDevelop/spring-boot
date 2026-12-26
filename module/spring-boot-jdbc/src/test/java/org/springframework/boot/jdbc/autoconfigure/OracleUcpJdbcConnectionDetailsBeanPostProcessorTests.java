@@ -1,15 +1,17 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.autoconfigure;
 
 import java.sql.SQLException;
 
+import oracle.ucp.config.PoolProperties;
 import oracle.ucp.config.PoolPropertiesException;
-import oracle.ucp.jdbc.PoolDataSource;
 import oracle.ucp.jdbc.PoolDataSourceImpl;
 import oracle.ucp.util.OpaqueString;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -39,14 +41,17 @@ class OracleUcpJdbcConnectionDetailsBeanPostProcessorTests {
 				new TestJdbcConnectionDetails());
 		assertThat(dataSource.getURL()).isEqualTo("jdbc:customdb://customdb.example.com:12345/database-1");
 		assertThat(dataSource.getUser()).isEqualTo("user-1");
-		assertThat(dataSource).extracting(this::getPassword).isEqualTo("password-1");
+		assertThat(dataSource).extracting("recentPoolProperties")
+			.asInstanceOf(InstanceOfAssertFactories.type(PoolProperties.class))
+			.extracting(this::getPassword)
+			.isEqualTo("password-1");
 		assertThat(dataSource.getConnectionFactoryClassName())
 			.isEqualTo(DatabaseDriver.POSTGRESQL.getDriverClassName());
 	}
 
-	private String getPassword(PoolDataSource target) {
+	private String getPassword(PoolProperties poolProperties) {
 		try {
-			return ((OpaqueString) target.getPoolProperties().getPoolProperty("password")).get();
+			return ((OpaqueString) poolProperties.getPoolProperty("password")).get();
 		}
 		catch (PoolPropertiesException ex) {
 			throw new IllegalStateException(ex);

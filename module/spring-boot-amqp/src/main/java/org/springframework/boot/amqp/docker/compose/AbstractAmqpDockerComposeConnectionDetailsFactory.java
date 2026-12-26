@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.amqp.docker.compose;
@@ -52,7 +53,7 @@ abstract class AbstractAmqpDockerComposeConnectionDetailsFactory
 
 		AmqpDockerComposeConnectionDetails(RunningService runningService, AmqpEnvironment environment) {
 			super(runningService);
-			this.address = new Address(runningService.host(), runningService.ports().get(AMQP_PORT));
+			this.address = new Address(runningService.host(), runningService.ports().getTcp(AMQP_PORT));
 			this.username = environment.getUsername();
 			this.password = environment.getPassword();
 		}

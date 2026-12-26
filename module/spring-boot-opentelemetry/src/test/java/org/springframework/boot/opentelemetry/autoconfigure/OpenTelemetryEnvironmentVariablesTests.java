@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.opentelemetry.autoconfigure;
@@ -209,7 +210,7 @@ class OpenTelemetryEnvironmentVariablesTests {
 		OpenTelemetryEnvironmentVariables env = createEnv(Map.of("VAR", "0"));
 		EnvVariable result = env.getTimeout("VAR");
 		assertThat(result.isPresent()).isTrue();
-		assertThat(result.value()).isEqualTo(Duration.ofSeconds(Long.MAX_VALUE).toString());
+		assertThat(Duration.parse(result.value()).toNanos()).isEqualTo(Long.MAX_VALUE);
 	}
 
 	@Test

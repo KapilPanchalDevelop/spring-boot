@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.configurationsample.fieldvalues;
@@ -38,7 +39,7 @@ public class FieldValues {
 
 	private static final MimeType DEFAULT_MIME_TYPE = MimeType.valueOf("text/plain");
 
-	private static final String[] STRING_ARRAY_CONST = new String[] { "OK", "KO" };
+	private static final String[] STRING_ARRAY_CONST = { "OK", "KO" };
 
 	private String string = "1";
 
@@ -55,6 +56,8 @@ public class FieldValues {
 	private boolean boolInverted = !false;
 
 	private Boolean boolObject = Boolean.TRUE;
+
+	private Boolean boolObjectQualified = java.lang.Boolean.TRUE;
 
 	private Boolean boolObjectNone;
 
@@ -78,6 +81,8 @@ public class FieldValues {
 
 	private Charset charset = StandardCharsets.US_ASCII;
 
+	private Charset charsetQualified = java.nio.charset.StandardCharsets.UTF_16;
+
 	private Charset charsetConst = DEFAULT_CHARSET;
 
 	private MimeType mimeType = MimeType.valueOf("text/html");
@@ -92,7 +97,7 @@ public class FieldValues {
 
 	private Object objectInstance = new StringBuffer();
 
-	private String[] stringArray = new String[] { "FOO", "BAR" };
+	private String[] stringArray = { "FOO", "BAR" };
 
 	private String[] stringArrayNone;
 
@@ -100,13 +105,13 @@ public class FieldValues {
 
 	private String[] stringArrayConst = STRING_ARRAY_CONST;
 
-	private String[] stringArrayConstElements = new String[] { STRING_CONST };
+	private String[] stringArrayConstElements = { STRING_CONST };
 
-	private Integer[] integerArray = new Integer[] { 42, 24 };
+	private Integer[] integerArray = { 42, 24 };
 
-	private int[] intArrayUnsupportedExpression = new int[] { 10 + 10 };
+	private int[] intArrayUnsupportedExpression = { 10 + 10 };
 
-	private UnknownElementType[] unknownArray = new UnknownElementType[] { new UnknownElementType() };
+	private UnknownElementType[] unknownArray = { new UnknownElementType() };
 
 	private Duration durationNone;
 
@@ -124,6 +129,10 @@ public class FieldValues {
 
 	private Duration durationZero = Duration.ZERO;
 
+	private Duration durationZeroQualified = java.time.Duration.ZERO;
+
+	private Duration durationQualified = java.time.Duration.ofSeconds(60);
+
 	private DataSize dataSizeNone;
 
 	private DataSize dataSizeBytes = DataSize.ofBytes(5);
@@ -136,6 +145,8 @@ public class FieldValues {
 
 	private DataSize dataSizeTerabytes = DataSize.ofTerabytes(40);
 
+	private DataSize dataSizeQualified = org.springframework.util.unit.DataSize.ofMegabytes(60);
+
 	private Period periodNone;
 
 	private Period periodDays = Period.ofDays(3);
@@ -147,6 +158,10 @@ public class FieldValues {
 	private Period periodYears = Period.ofYears(15);
 
 	private Period periodZero = Period.ZERO;
+
+	private Period periodZeroQualified = java.time.Period.ZERO;
+
+	private Period periodQualified = java.time.Period.ofWeeks(6);
 
 	private ChronoUnit enumNone;
 

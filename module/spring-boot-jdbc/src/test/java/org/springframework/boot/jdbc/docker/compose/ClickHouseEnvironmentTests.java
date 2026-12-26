@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.docker.compose;
@@ -16,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
  * Tests for {@link ClickHouseEnvironment}.
  *
  * @author Stephane Nicoll
+ * @author MyungJoo Song
  */
 class ClickHouseEnvironmentTests {
 
@@ -67,6 +69,13 @@ class ClickHouseEnvironmentTests {
 		ClickHouseEnvironment environment = new ClickHouseEnvironment(
 				Map.of("CLICKHOUSE_DB", "db", "CLICKHOUSE_PASSWORD", "secret"));
 		assertThat(environment.getDatabase()).isEqualTo("db");
+	}
+
+	@Test
+	void createWhenHasClickHousePasswordFileThrowsException() {
+		assertThatIllegalStateException()
+			.isThrownBy(() -> new ClickHouseEnvironment(Map.of("CLICKHOUSE_PASSWORD_FILE", "/run/secrets/password")))
+			.withMessage("CLICKHOUSE_PASSWORD_FILE is not supported");
 	}
 
 }

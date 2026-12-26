@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jetty.autoconfigure;
@@ -86,19 +87,6 @@ class JettyServerPropertiesTests {
 		assertThat(this.properties.getAccesslog().isAppend()).isTrue();
 		assertThat(this.properties.getAccesslog().getCustomFormat()).isEqualTo("{client}a - %u %t \"%r\" %s %O");
 		assertThat(this.properties.getAccesslog().getIgnorePaths()).containsExactly("/a/path", "/b/path");
-	}
-
-	@Test
-	void forwardedHeadersDefaultToXForwarded() {
-		assertThat(this.properties.getForwardedHeaders().getHeaderFormat())
-			.isEqualTo(JettyServerProperties.Forwardedheaders.HeaderFormat.X_FORWARDED);
-	}
-
-	@Test
-	void testCustomizeJettyForwardedHeadersFormat() {
-		bind("server.jetty.forwarded-headers.header-format", "standard");
-		assertThat(this.properties.getForwardedHeaders().getHeaderFormat())
-			.isEqualTo(JettyServerProperties.Forwardedheaders.HeaderFormat.STANDARD);
 	}
 
 	@Test

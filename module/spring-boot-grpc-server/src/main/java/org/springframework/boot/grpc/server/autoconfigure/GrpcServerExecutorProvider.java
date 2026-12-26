@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.grpc.server.autoconfigure;
@@ -16,7 +17,7 @@ import java.util.concurrent.Executor;
 public interface GrpcServerExecutorProvider {
 
 	/**
-	 * Returns a {@link Executor} for the gRPC server, if it needs to be customized.
+	 * Returns an {@link Executor} for the gRPC server, if it needs to be customized.
 	 * @return the executor to use for the gRPC server
 	 */
 	Executor getExecutor();

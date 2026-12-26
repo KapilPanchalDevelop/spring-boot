@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.reactor.netty.autoconfigure;
@@ -59,19 +60,6 @@ class NettyServerPropertiesTests {
 	void nettyInitialBufferSizeMatchesHttpDecoderSpecDefault() {
 		assertThat(this.properties.getInitialBufferSize().toBytes())
 			.isEqualTo(HttpDecoderSpec.DEFAULT_INITIAL_BUFFER_SIZE);
-	}
-
-	@Test
-	void forwardedHeadersDefaultToXForwarded() {
-		assertThat(this.properties.getForwardedHeaders().getHeaderFormat())
-			.isEqualTo(NettyServerProperties.Forwardedheaders.HeaderFormat.X_FORWARDED);
-	}
-
-	@Test
-	void testCustomizeNettyForwardedHeadersFormat() {
-		bind("server.netty.forwarded-headers.header-format", "standard");
-		assertThat(this.properties.getForwardedHeaders().getHeaderFormat())
-			.isEqualTo(NettyServerProperties.Forwardedheaders.HeaderFormat.STANDARD);
 	}
 
 	private void bind(String name, String value) {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.validation;
@@ -83,6 +84,19 @@ class MessageSourceMessageInterpolatorTests {
 		assertThat(this.interpolator.interpolate("{top\\}", this.context)).isEqualTo("{top\\}");
 		assertThat(this.interpolator.interpolate("{{top}", this.context)).isEqualTo("{{top}");
 		assertThat(this.interpolator.interpolate("{top}}", this.context)).isEqualTo("topValue}");
+	}
+
+	@Test
+	void interpolateWhenReplacedParameterIsFollowedByUnbalancedBraceShouldLeaveItUnchanged() {
+		this.messageSource.addMessage("top", Locale.getDefault(), "other");
+		this.messageSource.addMessage("other", Locale.getDefault(), "otherValue");
+		assertThat(this.interpolator.interpolate("{top}}", this.context)).isEqualTo("other}");
+	}
+
+	@Test
+	void interpolateWhenAResolvableMessageCodeIsFollowedByAnUnbalancedBraceShouldLeaveItUnchanged() {
+		this.messageSource.addMessage("error.code", Locale.getDefault(), "errorCodeValue");
+		assertThat(this.interpolator.interpolate("error.code}", this.context)).isEqualTo("error.code}");
 	}
 
 	@Test

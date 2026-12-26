@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.data.redis.autoconfigure;
@@ -202,6 +203,15 @@ public interface DataRedisConnectionDetails extends ConnectionDetails {
 	 * Redis master replica configuration.
 	 */
 	interface MasterReplica {
+
+		/**
+		 * Database index used by the connection factory.
+		 * @return the database index used by the connection factory
+		 * @since 4.2.0
+		 */
+		default int getDatabase() {
+			return 0;
+		}
 
 		/**
 		 * Static nodes to use. This represents the full list of cluster nodes and is

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.ssl.pem;
@@ -86,7 +87,7 @@ class PemSslStoreBundleTests {
 			-----END PRIVATE KEY-----
 			""".strip();
 
-	private static final char[] EMPTY_KEY_PASSWORD = new char[] {};
+	private static final char[] EMPTY_KEY_PASSWORD = {};
 
 	@Test
 	void createWithDetailsWhenNullStores() {

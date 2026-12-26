@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.r2dbc.docker.compose;
@@ -50,7 +51,7 @@ class ConnectionFactoryOptionsBuilder {
 		ConnectionFactoryOptions.Builder builder = ConnectionFactoryOptions.builder()
 			.option(ConnectionFactoryOptions.DRIVER, this.driver)
 			.option(ConnectionFactoryOptions.HOST, service.host())
-			.option(ConnectionFactoryOptions.PORT, service.ports().get(this.sourcePort))
+			.option(ConnectionFactoryOptions.PORT, service.ports().getTcp(this.sourcePort))
 			.option(ConnectionFactoryOptions.DATABASE, database);
 		if (StringUtils.hasLength(user)) {
 			builder.option(ConnectionFactoryOptions.USER, user);

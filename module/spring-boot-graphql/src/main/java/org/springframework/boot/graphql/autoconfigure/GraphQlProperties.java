@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.graphql.autoconfigure;
@@ -93,12 +94,12 @@ public class GraphQlProperties {
 		/**
 		 * Locations of GraphQL schema files.
 		 */
-		private String[] locations = new String[] { "classpath:graphql/**/" };
+		private String[] locations = { "classpath:graphql/**/" };
 
 		/**
 		 * File extensions for GraphQL schema files.
 		 */
-		private String[] fileExtensions = new String[] { ".graphqls", ".gqls" };
+		private String[] fileExtensions = { ".graphqls", ".gqls" };
 
 		/**
 		 * Locations of additional, individual schema files to parse.

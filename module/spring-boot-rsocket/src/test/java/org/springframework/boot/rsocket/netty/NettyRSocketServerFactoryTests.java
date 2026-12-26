@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.rsocket.netty;
@@ -265,6 +266,17 @@ class NettyRSocketServerFactoryTests {
 		NettyRSocketServerFactory.HttpServerSslCustomizer customizer = new NettyRSocketServerFactory.HttpServerSslCustomizer(
 				Ssl.ClientAuth.NONE, defaultBundle, Map.of("mapped.example", mappedBundle));
 		assertThat(customizer.getSslProvider("unmapped.example")).isSameAs(customizer.getSslProvider(null));
+	}
+
+	@Test
+	@WithPackageResources({ "test-cert.pem", "test-key.pem" })
+	void websocketTransportSslProviderIgnoresCaseOfServerName() {
+		SslBundle defaultBundle = createBundle("test-cert.pem", "test-key.pem");
+		SslBundle mappedBundle = createBundle("test-cert.pem", "test-key.pem");
+		NettyRSocketServerFactory.HttpServerSslCustomizer customizer = new NettyRSocketServerFactory.HttpServerSslCustomizer(
+				Ssl.ClientAuth.NONE, defaultBundle, Map.of("Mapped.Example", mappedBundle));
+		assertThat(customizer.getSslProvider("mapped.example")).isNotSameAs(customizer.getSslProvider(null));
+		assertThat(customizer.getSslProvider("MAPPED.EXAMPLE")).isSameAs(customizer.getSslProvider("mapped.example"));
 	}
 
 	@Test

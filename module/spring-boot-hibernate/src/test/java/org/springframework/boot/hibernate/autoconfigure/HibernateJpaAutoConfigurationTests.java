@@ -1,10 +1,10 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.hibernate.autoconfigure;
 
-import java.io.File;
 import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -79,7 +79,6 @@ import org.springframework.boot.test.context.assertj.AssertableApplicationContex
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
-import org.springframework.boot.testsupport.BuildOutput;
 import org.springframework.boot.testsupport.classpath.resources.WithResource;
 import org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration;
 import org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration;
@@ -132,8 +131,7 @@ import static org.mockito.Mockito.mock;
 class HibernateJpaAutoConfigurationTests {
 
 	private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-		.withPropertyValues("spring.datasource.generate-unique-name=true",
-				"spring.jta.log-dir=" + new File(new BuildOutput(getClass()).getRootLocation(), "transaction-logs"))
+		.withPropertyValues("spring.datasource.generate-unique-name=true")
 		.withUserConfiguration(TestConfiguration.class)
 		.withConfiguration(AutoConfigurations.of(DataSourceAutoConfiguration.class, TransactionAutoConfiguration.class,
 				TransactionManagerCustomizationAutoConfiguration.class, DataSourceInitializationAutoConfiguration.class,
@@ -670,6 +668,38 @@ class HibernateJpaAutoConfigurationTests {
 					"spring.datasource.hikari.auto-commit:true")
 			.run((context) -> {
 				Map<String, Object> jpaProperties = context.getBean(LocalContainerEntityManagerFactoryBean.class)
+					.getJpaPropertyMap();
+				assertThat(jpaProperties).doesNotContainKeys("hibernate.connection.provider_disables_autocommit");
+			});
+	}
+
+	@Test
+	void providerDisablesAutoCommitIsConfiguredWhenBuilderDataSourceHasAutoCommitDisabled() {
+		this.contextRunner
+			.withPropertyValues("spring.datasource.type:" + HikariDataSource.class.getName(),
+					"spring.datasource.hikari.auto-commit:true", "spring.jpa.hibernate.ddl-auto:none")
+			.run((context) -> {
+				HikariDataSource customDataSource = new HikariDataSource();
+				customDataSource.setAutoCommit(false);
+				Map<String, Object> jpaProperties = context.getBean(EntityManagerFactoryBuilder.class)
+					.dataSource(customDataSource)
+					.build()
+					.getJpaPropertyMap();
+				assertThat(jpaProperties).contains(entry("hibernate.connection.provider_disables_autocommit", "true"));
+			});
+	}
+
+	@Test
+	void providerDisablesAutoCommitIsNotConfiguredWhenBuilderDataSourceHasAutoCommitEnabled() {
+		this.contextRunner
+			.withPropertyValues("spring.datasource.type:" + HikariDataSource.class.getName(),
+					"spring.datasource.hikari.auto-commit:false", "spring.jpa.hibernate.ddl-auto:none")
+			.run((context) -> {
+				HikariDataSource customDataSource = new HikariDataSource();
+				customDataSource.setAutoCommit(true);
+				Map<String, Object> jpaProperties = context.getBean(EntityManagerFactoryBuilder.class)
+					.dataSource(customDataSource)
+					.build()
 					.getJpaPropertyMap();
 				assertThat(jpaProperties).doesNotContainKeys("hibernate.connection.provider_disables_autocommit");
 			});

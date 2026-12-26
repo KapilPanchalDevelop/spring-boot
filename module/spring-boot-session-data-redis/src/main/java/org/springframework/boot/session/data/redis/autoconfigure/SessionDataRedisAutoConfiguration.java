@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.session.data.redis.autoconfigure;
@@ -137,7 +138,7 @@ public final class SessionDataRedisAutoConfiguration {
 	@ConditionalOnClass({ ReactiveRedisConnectionFactory.class, ReactiveRedisSessionRepository.class })
 	@ConditionalOnMissingBean(ReactiveSessionRepository.class)
 	@ConditionalOnBean(ReactiveRedisConnectionFactory.class)
-	class ReactiveRedisSessionConfiguration {
+	static class ReactiveRedisSessionConfiguration {
 
 		@Configuration(proxyBeanMethods = false)
 		@ConditionalOnProperty(name = "spring.session.data.redis.repository-type", havingValue = "default",

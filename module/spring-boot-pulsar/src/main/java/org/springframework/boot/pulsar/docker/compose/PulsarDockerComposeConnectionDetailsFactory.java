@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.pulsar.docker.compose;
@@ -16,6 +17,7 @@ import org.springframework.boot.pulsar.autoconfigure.PulsarConnectionDetails;
  *
  * @author Chris Bono
  */
+@SuppressWarnings("removal")
 class PulsarDockerComposeConnectionDetailsFactory
 		extends DockerComposeConnectionDetailsFactory<PulsarConnectionDetails> {
 
@@ -45,8 +47,8 @@ class PulsarDockerComposeConnectionDetailsFactory
 		PulsarDockerComposeConnectionDetails(RunningService service) {
 			super(service);
 			ConnectionPorts ports = service.ports();
-			this.brokerUrl = "pulsar://%s:%s".formatted(service.host(), ports.get(BROKER_PORT));
-			this.adminUrl = "http://%s:%s".formatted(service.host(), ports.get(ADMIN_PORT));
+			this.brokerUrl = "pulsar://%s:%s".formatted(service.host(), ports.getTcp(BROKER_PORT));
+			this.adminUrl = "http://%s:%s".formatted(service.host(), ports.getTcp(ADMIN_PORT));
 		}
 
 		@Override

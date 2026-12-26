@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.testsupport.gradle.testkit;
@@ -30,7 +31,7 @@ public final class GradleVersions {
 		if (isJavaVersion(JavaVersion.VERSION_25)) {
 			return Arrays.asList("9.0.0", GradleVersion.current().getVersion());
 		}
-		return Arrays.asList("8.14.5", "9.0.0", GradleVersion.current().getVersion());
+		return Arrays.asList("8.14.9", "9.0.0", GradleVersion.current().getVersion());
 	}
 
 	public static String minimumCompatible() {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.grpc.server.autoconfigure;
@@ -143,7 +144,8 @@ public class GrpcServerProperties {
 
 			/**
 			 * Maximum message size allowed to be received by the server. If a data size
-			 * suffix is not specified, bytes will be used.
+			 * suffix is not specified, bytes will be used. Set to '-1' to use the highest
+			 * possible limit (not recommended).
 			 */
 			@DataSizeUnit(DataUnit.BYTES)
 			private DataSize maxSize = DataSize.ofBytes(4194304);
@@ -165,7 +167,8 @@ public class GrpcServerProperties {
 
 			/**
 			 * Maximum metadata size allowed to be received by the server. If a data size
-			 * suffix is not specified, bytes will be used.
+			 * suffix is not specified, bytes will be used. Set to '-1' to use the highest
+			 * possible limit (not recommended).
 			 */
 			@DataSizeUnit(DataUnit.BYTES)
 			private DataSize maxSize = DataSize.ofBytes(8192);

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.security.oauth2.client.autoconfigure.reactive;
@@ -31,10 +32,10 @@ class ReactiveOAuth2ClientConfigurations {
 	@Configuration(proxyBeanMethods = false)
 	@EnableConfigurationProperties(OAuth2ClientProperties.class)
 	@ConditionalOnOAuth2ClientRegistrationProperties
-	@ConditionalOnMissingBean(ReactiveClientRegistrationRepository.class)
 	static class ReactiveClientRegistrationRepositoryConfiguration {
 
 		@Bean
+		@ConditionalOnMissingBean(ReactiveClientRegistrationRepository.class)
 		InMemoryReactiveClientRegistrationRepository reactiveClientRegistrationRepository(
 				OAuth2ClientProperties properties) {
 			List<ClientRegistration> registrations = new ArrayList<>(

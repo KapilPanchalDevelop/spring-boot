@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.rsocket.netty;
@@ -10,9 +11,9 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.stream.Collectors;
 
 import io.netty.handler.ssl.ClientAuth;
@@ -285,7 +286,8 @@ public class NettyRSocketServerFactory implements RSocketServerFactory, Configur
 		}
 
 		private Map<String, SslProvider> createServerNameSslProviders(Map<String, SslBundle> serverNameSslBundles) {
-			Map<String, SslProvider> serverNameSslProviders = new HashMap<>();
+			Map<String, SslProvider> serverNameSslProviders = new ConcurrentSkipListMap<>(
+					String.CASE_INSENSITIVE_ORDER);
 			serverNameSslBundles.forEach(
 					(serverName, sslBundle) -> serverNameSslProviders.put(serverName, createSslProvider(sslBundle)));
 			return serverNameSslProviders;

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.buildpack.platform.json;
@@ -248,7 +249,7 @@ public class MappedObject {
 			if (name.startsWith(IS)) {
 				result = new StringBuilder(name.substring(IS.length()));
 			}
-			Assert.state(result.length() >= 0, "Missing name");
+			Assert.state(result.length() > 0, "Missing name");
 			result.setCharAt(0, Character.toLowerCase(result.charAt(0)));
 			return result.toString();
 		}

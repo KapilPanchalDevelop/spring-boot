@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.test.context;
@@ -454,7 +455,7 @@ public class SpringBootContextLoader extends AbstractContextLoader implements Ao
 	}
 
 	/**
-	 * Adapts a {@link ContextCustomizer} to a {@link ApplicationContextInitializer} so
+	 * Adapts a {@link ContextCustomizer} to an {@link ApplicationContextInitializer} so
 	 * that it can be triggered through {@link SpringApplication}.
 	 */
 	private static class ContextCustomizerAdapter

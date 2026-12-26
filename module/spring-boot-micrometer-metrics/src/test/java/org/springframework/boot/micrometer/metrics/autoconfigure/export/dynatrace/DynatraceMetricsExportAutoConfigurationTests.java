@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.metrics.autoconfigure.export.dynatrace;
@@ -109,7 +110,7 @@ class DynatraceMetricsExportAutoConfigurationTests {
 		return (runner) -> runner.withPropertyValues(
 				"management.dynatrace.metrics.export.uri=https://dynatrace.example.com",
 				"management.dynatrace.metrics.export.api-token=abcde",
-				"management.dynatrace.metrics.export.device-id=test");
+				"management.dynatrace.metrics.export.v1.device-id=test");
 	}
 
 	@Configuration(proxyBeanMethods = false)

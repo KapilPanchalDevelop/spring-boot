@@ -1,10 +1,12 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.convert;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -59,6 +61,19 @@ class CharSequenceToObjectConverterTests {
 		TypeDescriptor targetType = TypeDescriptor.collection(List.class, TypeDescriptor.valueOf(String.class));
 		List<String> converted = (List<String>) conversionService.convert(source, sourceType, targetType);
 		assertThat(converted).containsExactly("1", "2", "3");
+	}
+
+	@Test // gh-52553
+	void convertWhenRecursiveCallIsNeededDoesNotPolluteCache() {
+		TypeDescriptor sourceType = TypeDescriptor.valueOf(StringBuilder.class);
+		TypeDescriptor integerType = TypeDescriptor.valueOf(Integer.class);
+		TypeDescriptor setOfIntegerType = TypeDescriptor.collection(Set.class, TypeDescriptor.valueOf(Integer.class));
+		ConversionService conversionService = new ApplicationConversionService();
+		assertThat(conversionService.canConvert(sourceType, integerType)).isTrue();
+		assertThat(conversionService.canConvert(sourceType, setOfIntegerType)).isTrue();
+		conversionService = new ApplicationConversionService();
+		assertThat(conversionService.canConvert(sourceType, setOfIntegerType)).isTrue();
+		assertThat(conversionService.canConvert(sourceType, integerType)).isTrue();
 	}
 
 	static Stream<? extends Arguments> conversionServices() {

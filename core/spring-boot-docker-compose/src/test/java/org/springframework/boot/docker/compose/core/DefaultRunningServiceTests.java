@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.docker.compose.core;
@@ -84,7 +85,7 @@ class DefaultRunningServiceTests {
 	void portsReturnsPortsFromInspectResponse() {
 		ConnectionPorts ports = this.runningService.ports();
 		assertThat(ports.getAll("tcp")).containsExactly(9090);
-		assertThat(ports.get(8080)).isEqualTo(9090);
+		assertThat(ports.getTcp(8080)).isEqualTo(9090);
 	}
 
 	@Test

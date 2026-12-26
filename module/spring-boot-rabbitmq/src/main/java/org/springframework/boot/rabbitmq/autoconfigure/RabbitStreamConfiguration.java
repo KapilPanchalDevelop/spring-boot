@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.rabbitmq.autoconfigure;
@@ -135,7 +136,7 @@ class RabbitStreamConfiguration {
 		if (sslBundle != null) {
 			builder.tls().sslContext(createSslContext(sslBundle));
 		}
-		else if (stream.getSsl().determineEnabled()) {
+		else if (stream.getSsl().enabledOrBundleConfigured()) {
 			builder.tls();
 		}
 		return builder;
@@ -196,7 +197,7 @@ class RabbitStreamConfiguration {
 		@Override
 		public @Nullable SslBundle getSslBundle() {
 			Ssl ssl = this.streamProperties.getSsl();
-			if (!ssl.determineEnabled()) {
+			if (!ssl.enabledOrBundleConfigured()) {
 				return null;
 			}
 			if (StringUtils.hasLength(ssl.getBundle())) {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.rabbitmq.autoconfigure;
@@ -34,21 +35,25 @@ class PropertiesRabbitConnectionDetails implements RabbitConnectionDetails {
 	}
 
 	@Override
+	@SuppressWarnings("removal")
 	public String getUsername() {
 		return this.properties.determineUsername();
 	}
 
 	@Override
+	@SuppressWarnings("removal")
 	public @Nullable String getPassword() {
 		return this.properties.determinePassword();
 	}
 
 	@Override
+	@SuppressWarnings("removal")
 	public @Nullable String getVirtualHost() {
 		return this.properties.determineVirtualHost();
 	}
 
 	@Override
+	@SuppressWarnings("removal")
 	public List<Address> getAddresses() {
 		List<Address> addresses = new ArrayList<>();
 		for (String address : this.properties.determineAddresses()) {
@@ -61,6 +66,7 @@ class PropertiesRabbitConnectionDetails implements RabbitConnectionDetails {
 	}
 
 	@Override
+	@SuppressWarnings("removal")
 	public @Nullable SslBundle getSslBundle() {
 		Ssl ssl = this.properties.getSsl();
 		if (!ssl.determineEnabled()) {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.opentelemetry.docker.compose;
@@ -11,11 +12,13 @@ import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.testsupport.container.TestImage;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /**
  * Integration tests for {@link OtlpLoggingDockerComposeConnectionDetailsFactory}.
  *
  * @author Eddú Meléndez
+ * @author WooSeung Kim
  */
 class OtelCollectorOtlpLoggingDockerComposeConnectionDetailsFactoryTests {
 
@@ -33,6 +36,13 @@ class OtelCollectorOtlpLoggingDockerComposeConnectionDetailsFactoryTests {
 		assertThat(connectionDetails.getUrl(Transport.GRPC)).startsWith("https://").endsWith("/v1/logs");
 		SslBundle sslBundle = connectionDetails.getSslBundle();
 		assertThat(sslBundle).isNotNull();
+	}
+
+	@DockerComposeTest(composeFile = "otlp-http-only-compose.yaml", image = TestImage.OTEL_COLLECTOR)
+	void runWithOnlyHttpPortCreatesConnectionDetails(OtlpLoggingConnectionDetails connectionDetails) {
+		assertThat(connectionDetails.getUrl(Transport.HTTP)).startsWith("http://").endsWith("/v1/logs");
+		assertThatIllegalStateException().isThrownBy(() -> connectionDetails.getUrl(Transport.GRPC))
+			.withMessage("No host port mapping found for container port 4317");
 	}
 
 }

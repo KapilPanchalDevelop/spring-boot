@@ -1,20 +1,21 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.ldap.autoconfigure.embedded;
 
+import java.net.Inet6Address;
+import java.net.InetAddress;
+
 import org.jspecify.annotations.Nullable;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.boot.ldap.autoconfigure.LdapProperties;
-import org.springframework.boot.ldap.autoconfigure.LdapSslSocketFactory;
 import org.springframework.boot.ssl.DefaultSslBundleRegistry;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.mock.env.MockEnvironment;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -23,6 +24,7 @@ import static org.mockito.Mockito.mock;
  * Tests for {@link EmbeddedLdapConnectionDetails}.
  *
  * @author Moritz Halbritter
+ * @author Wan bin yu
  */
 class EmbeddedLdapConnectionDetailsTests {
 
@@ -31,11 +33,6 @@ class EmbeddedLdapConnectionDetailsTests {
 	private final LdapProperties properties = new LdapProperties();
 
 	private final EmbeddedLdapProperties embeddedProperties = new EmbeddedLdapProperties();
-
-	@AfterEach
-	void clearSslBundle() {
-		ReflectionTestUtils.setField(LdapSslSocketFactory.class, "sslBundle", null);
-	}
 
 	@Test
 	void shouldUseLdapUrlWhenEmbeddedSslIsNotEnabled() {
@@ -46,6 +43,44 @@ class EmbeddedLdapConnectionDetailsTests {
 	void shouldUseLdapsUrlWhenEmbeddedSslIsEnabled() {
 		this.embeddedProperties.getSsl().setBundle("server");
 		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldaps://localhost:12345");
+	}
+
+	@Test
+	void shouldUseLocalhostUrlForWildcardAddresses() throws Exception {
+		this.embeddedProperties.setAddress(InetAddress.getByName("0.0.0.0"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://localhost:12345");
+		this.embeddedProperties.setAddress(InetAddress.getByName("::"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://localhost:12345");
+	}
+
+	@Test
+	void shouldUseConfiguredLoopbackAddressInUrl() throws Exception {
+		this.embeddedProperties.setAddress(InetAddress.getByName("127.0.0.1"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://127.0.0.1:12345");
+		this.embeddedProperties.setAddress(InetAddress.getByName("::1"));
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://[0:0:0:0:0:0:0:1]:12345");
+	}
+
+	@Test
+	void shouldUseConfiguredAddressInUrl() throws Exception {
+		InetAddress address = InetAddress.getByName("192.0.2.10");
+		this.embeddedProperties.setAddress(address);
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://192.0.2.10:12345");
+	}
+
+	@Test
+	void shouldBracketIpv6AddressInUrl() throws Exception {
+		InetAddress address = InetAddress.getByName("2001:db8::1");
+		this.embeddedProperties.setAddress(address);
+		assertThat(createConnectionDetails(null).getUrls())
+			.containsExactly("ldap://[" + address.getHostAddress() + "]:12345");
+	}
+
+	@Test
+	void shouldNotEncodeIpv6ZoneIdInUrl() throws Exception {
+		InetAddress address = Inet6Address.getByAddress(null, InetAddress.getByName("fe80::1").getAddress(), 5);
+		this.embeddedProperties.setAddress(address);
+		assertThat(createConnectionDetails(null).getUrls()).containsExactly("ldap://[fe80:0:0:0:0:0:0:1%5]:12345");
 	}
 
 	@Test
@@ -114,15 +149,6 @@ class EmbeddedLdapConnectionDetailsTests {
 		SslBundles sslBundles = sslBundles("client", mock(SslBundle.class));
 		this.properties.getSsl().setBundle("client");
 		assertThat(createConnectionDetails(sslBundles).getSslBundle()).isNull();
-	}
-
-	@Test
-	void shouldNotTrackReloadsOfTheBundleTheEmbeddedListenerStartedWith() {
-		DefaultSslBundleRegistry sslBundles = sslBundles("server", mock(SslBundle.class, "original"));
-		this.embeddedProperties.getSsl().setBundle("server");
-		createConnectionDetails(sslBundles);
-		sslBundles.updateBundle("server", mock(SslBundle.class, "reloaded"));
-		assertThat(ReflectionTestUtils.getField(LdapSslSocketFactory.class, "sslBundle")).isNull();
 	}
 
 	@Test

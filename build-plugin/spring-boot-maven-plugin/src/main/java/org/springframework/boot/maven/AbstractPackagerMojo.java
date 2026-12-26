@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.maven;
@@ -43,7 +44,7 @@ import org.springframework.boot.loader.tools.Packager;
 import org.springframework.boot.loader.tools.layer.CustomLayers;
 
 /**
- * Abstract base class for classes that work with an {@link Packager}.
+ * Abstract base class for classes that work with a {@link Packager}.
  *
  * @author Phillip Webb
  * @author Scott Frederick

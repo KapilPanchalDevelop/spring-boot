@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 
@@ -154,8 +155,8 @@ configurations {
 }
 
 def aggregatedJavadoc = tasks.register('aggregatedJavadoc', AggregatedJavadoc) {
-    resolvedBom.from(configurations.resolvedBom)
-    javadocJars(configurations.runtimeClasspath.incoming.artifactView {
+	resolvedBom.from(configurations.resolvedBom)
+	javadocJars(configurations.runtimeClasspath.incoming.artifactView {
 		withVariantReselection()
 		attributes {
 			lenient = true
@@ -170,7 +171,6 @@ def aggregatedJavadoc = tasks.register('aggregatedJavadoc', AggregatedJavadoc) {
 	classpath = configurations.runtimeClasspath
 	include("**/*.java")
 	options {
-		docletpath = configurations.doclet.files.toList()
 		author = true
 		docTitle = "Spring Boot ${project.version} API"
 		memberLevel = "protected"
@@ -178,6 +178,14 @@ def aggregatedJavadoc = tasks.register('aggregatedJavadoc', AggregatedJavadoc) {
 		splitIndex = true
 		use = true
 		windowTitle = "Spring Boot ${project.version} API"
+	}
+}
+
+project.afterEvaluate {
+	aggregatedJavadoc.configure {
+		options {
+			docletpath = configurations.doclet.files.toList()
+		}
 	}
 }
 

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.elasticsearch.docker.compose;
@@ -56,7 +57,7 @@ class ElasticsearchDockerComposeConnectionDetailsFactory
 			this.environment = new ElasticsearchEnvironment(service.env());
 			this.sslBundle = getSslBundle(service);
 			Protocol protocol = (this.sslBundle != null) ? Protocol.HTTPS : Protocol.HTTP;
-			this.nodes = List.of(new Node(service.host(), service.ports().get(ELASTICSEARCH_PORT), protocol,
+			this.nodes = List.of(new Node(service.host(), service.ports().getTcp(ELASTICSEARCH_PORT), protocol,
 					getUsername(), getPassword()));
 		}
 

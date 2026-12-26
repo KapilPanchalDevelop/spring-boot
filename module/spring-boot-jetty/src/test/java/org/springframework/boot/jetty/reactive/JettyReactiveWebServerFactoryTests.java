@@ -1,16 +1,19 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jetty.reactive;
 
 import java.net.ConnectException;
 import java.net.InetAddress;
+import java.net.Socket;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
 import org.awaitility.Awaitility;
+import org.eclipse.jetty.server.AbstractConnector;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.NetworkConnectionLimit;
 import org.eclipse.jetty.server.Server;
@@ -31,7 +34,6 @@ import org.springframework.http.server.reactive.HttpHandler;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,6 +46,7 @@ import static org.mockito.Mockito.mock;
  * @author Brian Clozel
  * @author Madhura Bhave
  * @author Moritz Halbritter
+ * @author WooSeung Kim
  */
 class JettyReactiveWebServerFactoryTests extends AbstractReactiveWebServerFactoryTests {
 
@@ -104,26 +107,31 @@ class JettyReactiveWebServerFactoryTests extends AbstractReactiveWebServerFactor
 	}
 
 	@Test
-	void useForwardedHeaders() {
+	@SuppressWarnings("removal")
+	void deprecatedUseForwardedHeaders() {
 		JettyReactiveWebServerFactory factory = getFactory();
 		factory.setUseForwardHeaders(true);
-		assertForwardHeaderIsUsed(factory);
+		assertThat(getForwardedHeaderEchoResponse(factory, "X-Forwarded-Proto", "https")).isEqualTo("https");
 	}
 
 	@Test
-	void useRfcForwardHeader() {
+	@SuppressWarnings("removal")
+	void deprecatedUseForwardedHeadersWhenFalse() {
 		JettyReactiveWebServerFactory factory = getFactory();
-		factory.setUseRfcForwardHeader(true);
-		assertRfcForwardHeaderIsUsed(factory);
+		factory.setUseForwardHeaders(true);
+		assertThat(factory.isUseForwardHeaders()).isTrue();
+		factory.setUseForwardHeaders(false);
+		assertThat(factory.isUseForwardHeaders()).isFalse();
+		assertThat(factory.getForwardedRequestHeaders()).isNull();
+		assertThat(getForwardedHeaderEchoResponse(factory, "X-Forwarded-Proto", "https")).isEqualTo("http");
 	}
 
 	@Test
-	void useForwardHeadersTakesPrecedenceOverUseRfcForwardHeader() {
-		JettyReactiveWebServerFactory factory = getFactory();
-		factory.setUseForwardHeaders(true);
-		factory.setUseRfcForwardHeader(true);
-		assertForwardHeaderIsUsed(factory);
-		assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> assertRfcForwardHeaderIsUsed(factory));
+	@Override
+	protected void forwardedRequestHeadersWhenXForwardedNamingWithPrefix() {
+		assertThatIllegalStateException()
+			.isThrownBy(() -> super.forwardedRequestHeadersWhenXForwardedNamingWithPrefix())
+			.withMessage("Jetty does not support the 'prefix' forwarded header");
 	}
 
 	@Test
@@ -158,6 +166,42 @@ class JettyReactiveWebServerFactoryTests extends AbstractReactiveWebServerFactor
 		NetworkConnectionLimit connectionLimit = server.getBean(NetworkConnectionLimit.class);
 		assertThat(connectionLimit).isNotNull();
 		assertThat(connectionLimit.getMaxNetworkConnectionCount()).isOne();
+	}
+
+	@Test
+	void shouldLimitConnectionsWhenMaxConnectionsIsSet() throws Exception {
+		JettyReactiveWebServerFactory factory = getFactory();
+		factory.setMaxConnections(1);
+		this.webServer = factory.getWebServer(new EchoHandler());
+		this.webServer.start();
+		assertThatConnectionLimitApplies();
+	}
+
+	@Test
+	void shouldLimitConnectionsWhenMaxConnectionsIsSetAndSslIsEnabled() throws Exception {
+		Ssl ssl = new Ssl();
+		ssl.setKeyStore("classpath:org/springframework/boot/jetty/test.jks");
+		ssl.setKeyStorePassword("secret");
+		ssl.setKeyPassword("password");
+		JettyReactiveWebServerFactory factory = getFactory();
+		factory.setSsl(ssl);
+		factory.setMaxConnections(1);
+		this.webServer = factory.getWebServer(new EchoHandler());
+		this.webServer.start();
+		assertThatConnectionLimitApplies();
+	}
+
+	private void assertThatConnectionLimitApplies() throws Exception {
+		Server server = ((JettyWebServer) this.webServer).getServer();
+		NetworkConnectionLimit connectionLimit = server.getBean(NetworkConnectionLimit.class);
+		AbstractConnector connector = (AbstractConnector) server.getConnectors()[0];
+		assertThat(connector.getBeans(NetworkConnectionLimit.class)).contains(connectionLimit);
+		try (Socket socket = new Socket("127.0.0.1", this.webServer.getPort())) {
+			Awaitility.await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+				assertThat(connectionLimit.getNetworkConnectionCount()).isOne();
+				assertThat(connector.isAccepting()).isFalse();
+			});
+		}
 	}
 
 	@Test

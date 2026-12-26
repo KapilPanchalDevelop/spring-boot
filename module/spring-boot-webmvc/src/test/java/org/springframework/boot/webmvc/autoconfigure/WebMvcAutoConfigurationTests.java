@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.webmvc.autoconfigure;
@@ -21,7 +22,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-import jakarta.servlet.Filter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ValidatorFactory;
@@ -120,6 +120,7 @@ import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.AsyncSupportConfigurer;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.handler.AbstractHandlerExceptionResolver;
@@ -155,8 +156,10 @@ import org.springframework.web.util.UrlPathHelper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 
 /**
  * Tests for {@link WebMvcAutoConfiguration}.
@@ -267,6 +270,31 @@ class WebMvcAutoConfigurationTests {
 	}
 
 	@Test
+	void shouldCustomizeResources() {
+		this.contextRunner.withUserConfiguration(ResourceHandlerRegistrationCustomizers.class).run((context) -> {
+			ResourceHandlerRegistrationCustomizer customizer1 = context
+				.getBean("firstResourceHandlerRegistrationCustomizer", ResourceHandlerRegistrationCustomizer.class);
+			ResourceHandlerRegistrationCustomizer customizer2 = context
+				.getBean("secondResourceHandlerRegistrationCustomizer", ResourceHandlerRegistrationCustomizer.class);
+			then(customizer1).should(times(2)).customize(any(ResourceHandlerRegistration.class));
+			then(customizer2).should(times(2)).customize(any(ResourceHandlerRegistration.class));
+		});
+	}
+
+	@Test
+	void shouldCustomizeResourcesWhenResourceChainIsEnabled() {
+		this.contextRunner.withUserConfiguration(ResourceHandlerRegistrationCustomizerConfiguration.class)
+			.withPropertyValues("spring.web.resources.chain.enabled:true")
+			.run((context) -> {
+				ResourceHandlerRegistrationCustomizer customizer = context.getBean(
+						"customResourceHandlerRegistrationCustomizer", ResourceHandlerRegistrationCustomizer.class);
+				then(customizer).should(times(2)).customize(any(ResourceHandlerRegistration.class));
+				assertThat(getResourceResolvers(context, "/**")).extractingResultOf("getClass")
+					.containsOnly(CachingResourceResolver.class, PathResourceResolver.class);
+			});
+	}
+
+	@Test
 	void resourceHandlerFixedStrategyEnabled() {
 		this.contextRunner
 			.withPropertyValues("spring.web.resources.chain.strategy.fixed.enabled:true",
@@ -307,13 +335,14 @@ class WebMvcAutoConfigurationTests {
 
 	@Test
 	void resourceHandlerChainCustomized() {
-		this.contextRunner.withPropertyValues("spring.web.resources.chain.enabled:true",
-				"spring.web.resources.chain.cache:false", "spring.web.resources.chain.strategy.content.enabled:true",
-				"spring.web.resources.chain.strategy.content.paths:/**,/*.png",
-				"spring.web.resources.chain.strategy.fixed.enabled:true",
-				"spring.web.resources.chain.strategy.fixed.version:test",
-				"spring.web.resources.chain.strategy.fixed.paths:/**/*.js",
-				"spring.web.resources.chain.html-application-cache:true", "spring.web.resources.chain.compressed:true")
+		this.contextRunner
+			.withPropertyValues("spring.web.resources.chain.enabled:true", "spring.web.resources.chain.cache:false",
+					"spring.web.resources.chain.strategy.content.enabled:true",
+					"spring.web.resources.chain.strategy.content.paths:/**,/*.png",
+					"spring.web.resources.chain.strategy.fixed.enabled:true",
+					"spring.web.resources.chain.strategy.fixed.version:test",
+					"spring.web.resources.chain.strategy.fixed.paths:/**/*.js",
+					"spring.web.resources.chain.compressed:true")
 			.run((context) -> {
 				assertThat(getResourceResolvers(context, "/webjars/**")).hasSize(3);
 				assertThat(getResourceTransformers(context, "/webjars/**")).hasSize(1);
@@ -649,58 +678,6 @@ class WebMvcAutoConfigurationTests {
 	@Test
 	void hiddenHttpMethodFilterDisabledByDefault() {
 		this.contextRunner.run((context) -> assertThat(context).doesNotHaveBean(HiddenHttpMethodFilter.class));
-	}
-
-	@Test
-	void forwardedHeaderFilterIsNotConfiguredByDefault() {
-		this.contextRunner.run((context) -> assertThat(context).doesNotHaveBean(FilterRegistrationBean.class));
-	}
-
-	@Test
-	void forwardedHeaderFilterIsNotConfiguredWhenStrategyIsNotFramework() {
-		this.contextRunner.withPropertyValues("server.forward-headers-strategy=native")
-			.run((context) -> assertThat(context).doesNotHaveBean(FilterRegistrationBean.class));
-	}
-
-	@Test
-	void forwardedHeaderFilterIsConfiguredWhenFrameworkStrategyIsUsed() {
-		this.contextRunner.withPropertyValues("server.forward-headers-strategy=framework").run((context) -> {
-			assertThat(context).hasSingleBean(FilterRegistrationBean.class);
-			Filter filter = context.getBean(FilterRegistrationBean.class).getFilter();
-			assertThat(filter).isInstanceOf(ForwardedHeaderFilter.class);
-			assertThat(filter).extracting("useStandardHeader").isEqualTo(false);
-			assertThat(filter).extracting("useForwardedPrefix").isEqualTo(false);
-		});
-	}
-
-	@Test
-	void forwardedHeaderFilterAppliesConfiguredProperties() {
-		this.contextRunner
-			.withPropertyValues("server.forward-headers-strategy=framework",
-					"spring.mvc.forwarded-headers.header-format=standard",
-					"spring.mvc.forwarded-headers.use-forwarded-prefix=true")
-			.run((context) -> {
-				Filter filter = context.getBean(FilterRegistrationBean.class).getFilter();
-				assertThat(filter).extracting("useStandardHeader").isEqualTo(true);
-				assertThat(filter).extracting("useForwardedPrefix").isEqualTo(true);
-			});
-	}
-
-	@Test
-	void forwardedHeaderFilterBacksOffWhenFilterBeanAlreadyRegistered() {
-		this.contextRunner.withUserConfiguration(ForwardedHeaderFilterConfiguration.class)
-			.withPropertyValues("server.forward-headers-strategy=framework")
-			.run((context) -> assertThat(context).hasSingleBean(FilterRegistrationBean.class));
-	}
-
-	@Test
-	void forwardedHeaderFilterCustomizerFromDeprecatedTypeIsApplied() {
-		this.contextRunner.withUserConfiguration(ForwardedHeaderFilterCustomizerConfiguration.class)
-			.withPropertyValues("server.forward-headers-strategy=framework")
-			.run((context) -> {
-				Filter filter = context.getBean(FilterRegistrationBean.class).getFilter();
-				assertThat(filter).extracting("removeOnly").isEqualTo(true);
-			});
 	}
 
 	@Test
@@ -1315,6 +1292,31 @@ class WebMvcAutoConfigurationTests {
 		@Override
 		public void addResourceHandlers(ResourceHandlerRegistry registry) {
 			registry.addResourceHandler("/**").addResourceLocations("classpath:/foo/");
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class ResourceHandlerRegistrationCustomizers {
+
+		@Bean
+		ResourceHandlerRegistrationCustomizer firstResourceHandlerRegistrationCustomizer() {
+			return mock(ResourceHandlerRegistrationCustomizer.class);
+		}
+
+		@Bean
+		ResourceHandlerRegistrationCustomizer secondResourceHandlerRegistrationCustomizer() {
+			return mock(ResourceHandlerRegistrationCustomizer.class);
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class ResourceHandlerRegistrationCustomizerConfiguration {
+
+		@Bean
+		ResourceHandlerRegistrationCustomizer customResourceHandlerRegistrationCustomizer() {
+			return mock(ResourceHandlerRegistrationCustomizer.class);
 		}
 
 	}

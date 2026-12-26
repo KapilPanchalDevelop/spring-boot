@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.liquibase.autoconfigure;
@@ -14,6 +15,7 @@ import org.springframework.boot.jdbc.autoconfigure.EmbeddedDataSourceConfigurati
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.ContextConsumer;
+import org.springframework.boot.testsupport.classpath.ClassPathExclusions;
 import org.springframework.boot.testsupport.classpath.ClassPathOverrides;
 import org.springframework.boot.testsupport.classpath.resources.WithResource;
 
@@ -24,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Andy Wilkinson
  */
+@ClassPathExclusions("liquibase-core-*.jar")
 @ClassPathOverrides("org.liquibase:liquibase-core:4.23.1")
 class Liquibase423AutoConfigurationTests {
 

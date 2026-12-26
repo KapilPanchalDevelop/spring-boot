@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.json;
@@ -434,7 +435,7 @@ public interface JsonWriter<T> {
 		/**
 		 * Adapt the value by applying the given {@link Function}.
 		 * @param <R> the result type
-		 * @param extractor a {@link Extractor} to adapt the value
+		 * @param extractor an {@link Extractor} to adapt the value
 		 * @return a {@link Member} which may be configured further
 		 */
 		@SuppressWarnings("unchecked")
@@ -447,7 +448,7 @@ public interface JsonWriter<T> {
 
 		/**
 		 * Add JSON name/value pairs by extracting values from a series of elements.
-		 * Typically used with a {@link Iterable#forEach(Consumer)} call, for example:
+		 * Typically used with an {@link Iterable#forEach(Consumer)} call, for example:
 		 *
 		 * <pre class="code">
 		 * members.add(Event::getTags).usingExtractedPairs(Iterable::forEach, pairExtractor);
@@ -489,7 +490,7 @@ public interface JsonWriter<T> {
 
 		/**
 		 * Add JSON name/value pairs by extracting values from a series of elements.
-		 * Typically used with a {@link Iterable#forEach(Consumer)} call, for example:
+		 * Typically used with an {@link Iterable#forEach(Consumer)} call, for example:
 		 *
 		 * <pre class="code">
 		 * members.add(Event::getTags).usingExtractedPairs(Iterable::forEach, Tag::getName, Tag::getValue);
@@ -650,6 +651,9 @@ public interface JsonWriter<T> {
 		private @Nullable WritableJson getWritableJsonToWrite(@Nullable T extracted, JsonValueWriter valueWriter) {
 			BiConsumer<T, BiConsumer<?, ?>> pairs = this.pairs;
 			if (pairs != null) {
+				if (this.name != null) {
+					return (out) -> valueWriter.writeObject((outPairs) -> pairs.accept(extracted, outPairs));
+				}
 				return (out) -> valueWriter.writePairs((outPairs) -> pairs.accept(extracted, outPairs));
 			}
 			Members<T> members = this.members;

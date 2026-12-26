@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.context.properties;
@@ -88,7 +89,7 @@ class SingleRowTests {
 
 	@Test
 	void listProperty() {
-		String[] defaultValue = new String[] { "first", "second", "third" };
+		String[] defaultValue = { "first", "second", "third" };
 		ConfigurationProperty property = new ConfigurationProperty("spring.test.prop",
 				"java.util.List<java.lang.String>", defaultValue, "This is a description.", false, null);
 		SingleRow row = new SingleRow(SNIPPET, property);

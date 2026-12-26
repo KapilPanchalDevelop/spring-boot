@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.configurationprocessor;
@@ -180,8 +181,10 @@ class TypeElementMembers {
 	}
 
 	private void processField(VariableElement field) {
-		String name = field.getSimpleName().toString();
-		this.fields.putIfAbsent(name, field);
+		if (!field.getModifiers().contains(Modifier.STATIC)) {
+			String name = field.getSimpleName().toString();
+			this.fields.putIfAbsent(name, field);
+		}
 	}
 
 	private void processRecordComponent(RecordComponentElement recordComponent) {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.bom.bomr.version;
@@ -18,11 +19,24 @@ import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
  */
 final class MultipleComponentsDependencyVersion extends ArtifactVersionDependencyVersion {
 
+	private static final String SNAPSHOT_SUFFIX = "-SNAPSHOT";
+
 	private final String original;
 
 	private MultipleComponentsDependencyVersion(ArtifactVersion artifactVersion, String original) {
 		super(artifactVersion, new ComparableVersion(original));
 		this.original = original;
+	}
+
+	@Override
+	protected boolean isSnapshot() {
+		return this.original.endsWith(SNAPSHOT_SUFFIX);
+	}
+
+	@Override
+	protected String getReleaseVersion() {
+		return (isSnapshot()) ? this.original.substring(0, this.original.length() - SNAPSHOT_SUFFIX.length())
+				: this.original;
 	}
 
 	@Override

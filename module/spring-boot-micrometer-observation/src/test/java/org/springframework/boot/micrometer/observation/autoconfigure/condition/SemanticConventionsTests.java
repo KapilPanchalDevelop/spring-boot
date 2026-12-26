@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.observation.autoconfigure.condition;
@@ -38,6 +39,14 @@ class SemanticConventionsTests {
 	void ignoresUnderscoreMatch() {
 		MockEnvironment environment = new MockEnvironment();
 		TestPropertyValues.of("management.observations.conventions=opentelemetry").applyTo(environment);
+		assertThat(SemanticConventions.MICROMETER.isActive(environment)).isFalse();
+		assertThat(SemanticConventions.OPEN_TELEMETRY.isActive(environment)).isTrue();
+	}
+
+	@Test
+	void ignoresDashMatch() {
+		MockEnvironment environment = new MockEnvironment();
+		TestPropertyValues.of("management.observations.conventions=open-telemetry").applyTo(environment);
 		assertThat(SemanticConventions.MICROMETER.isActive(environment)).isFalse();
 		assertThat(SemanticConventions.OPEN_TELEMETRY.isActive(environment)).isTrue();
 	}

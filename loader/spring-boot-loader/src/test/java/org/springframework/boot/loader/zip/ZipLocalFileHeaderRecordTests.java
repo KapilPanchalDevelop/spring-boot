@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.loader.zip;
@@ -86,7 +87,7 @@ class ZipLocalFileHeaderRecordTests {
 
 	@Test
 	void asByteArrayReturnsByteArray() throws Exception {
-		byte[] bytes = new byte[] { //
+		byte[] bytes = { //
 				0x50, 0x4b, 0x03, 0x04, //
 				0x01, 0x00, //
 				0x02, 0x00, //

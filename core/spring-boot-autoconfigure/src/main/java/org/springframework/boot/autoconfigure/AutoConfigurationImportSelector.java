@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.autoconfigure;
@@ -191,7 +192,7 @@ public class AutoConfigurationImportSelector implements DeferredImportSelector, 
 				getBeanClassLoader());
 		List<String> configurations = importCandidates.getCandidates();
 		Assert.state(!CollectionUtils.isEmpty(configurations),
-				"No auto configuration classes found in " + "META-INF/spring/"
+				() -> "No auto configuration classes found in " + "META-INF/spring/"
 						+ this.autoConfigurationAnnotation.getName() + ".imports. If you "
 						+ "are using a custom packaging, make sure that file is correct.");
 		return configurations;

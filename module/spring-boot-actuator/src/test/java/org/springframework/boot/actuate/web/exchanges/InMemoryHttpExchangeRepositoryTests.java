@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.web.exchanges;
@@ -52,6 +53,24 @@ class InMemoryHttpExchangeRepositoryTests {
 		assertThat(exchanges).hasSize(2);
 		assertThat(exchanges.get(0).getRequest().getMethod()).isEqualTo("POST");
 		assertThat(exchanges.get(1).getRequest().getMethod()).isEqualTo("DELETE");
+	}
+
+	@Test
+	void changingReverseReordersStoredExchangesAndEvictsOldestFirst() {
+		HttpExchange first = createHttpExchange("GET");
+		HttpExchange second = createHttpExchange("POST");
+		HttpExchange third = createHttpExchange("DELETE");
+		this.repository.setCapacity(2);
+		this.repository.add(first);
+		this.repository.add(second);
+		this.repository.setReverse(false);
+		assertThat(this.repository.findAll()).containsExactly(first, second);
+		this.repository.add(third);
+		assertThat(this.repository.findAll()).containsExactly(second, third);
+		this.repository.setReverse(true);
+		assertThat(this.repository.findAll()).containsExactly(third, second);
+		this.repository.setReverse(true);
+		assertThat(this.repository.findAll()).containsExactly(third, second);
 	}
 
 	private HttpExchange createHttpExchange(String method) {

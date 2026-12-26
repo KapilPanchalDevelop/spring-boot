@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.cloudfoundry.autoconfigure.actuate.endpoint.reactive;
@@ -76,7 +77,7 @@ class TokenValidator {
 			.filter((tokenKeys) -> tokenKeys.containsKey(keyId))
 			.map((tokenKeys) -> {
 				String tokenKey = tokenKeys.get(keyId);
-				Assert.state(tokenKey != null, "No token key found for '%s'".formatted(keyId));
+				Assert.state(tokenKey != null, () -> "No token key found for '%s'".formatted(keyId));
 				return tokenKey;
 			})
 			.switchIfEmpty(Mono.error(new CloudFoundryAuthorizationException(Reason.INVALID_KEY_ID,

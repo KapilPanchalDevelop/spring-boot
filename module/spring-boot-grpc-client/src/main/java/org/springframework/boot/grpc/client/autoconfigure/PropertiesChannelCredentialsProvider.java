@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.grpc.client.autoconfigure;
@@ -15,6 +16,7 @@ import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.grpc.client.ChannelCredentialsProvider;
 import org.springframework.grpc.internal.InsecureTrustManagerFactory;
+import org.springframework.util.Assert;
 
 /**
  * {@link ChannelCredentialsProvider} backed by {@link GrpcClientProperties}.
@@ -37,6 +39,7 @@ record PropertiesChannelCredentialsProvider(GrpcClientProperties properties,
 		Builder builder = TlsChannelCredentials.newBuilder();
 		if (channel.getSsl().getBundle() != null) {
 			SslBundle bundle = this.bundles.getBundle(channel.getSsl().getBundle());
+			Assert.state(!bundle.getOptions().isSpecified(), "SSL options cannot be specified with gRPC clients");
 			builder.trustManager(bundle.getManagers().getTrustManagerFactory().getTrustManagers());
 			builder.keyManager(bundle.getManagers().getKeyManagerFactory().getKeyManagers());
 		}

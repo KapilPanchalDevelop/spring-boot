@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.autoconfigure;
@@ -77,23 +78,23 @@ class DataSourceTransactionManagerAutoConfigurationTests {
 	}
 
 	@Test // gh-24321
-	void transactionManagerWithDaoExceptionTranslationDisabled() {
+	void transactionManagerWithPersistenceExceptionTranslationDisabled() {
 		this.contextRunner.withConfiguration(AutoConfigurations.of(DataSourceAutoConfiguration.class))
-			.withPropertyValues("spring.dao.exceptiontranslation.enabled=false")
+			.withPropertyValues("spring.persistence.exceptiontranslation.enabled=false")
 			.run((context) -> assertThat(context.getBean(TransactionManager.class))
 				.isExactlyInstanceOf(DataSourceTransactionManager.class));
 	}
 
 	@Test // gh-24321
-	void transactionManagerWithDaoExceptionTranslationEnabled() {
+	void transactionManagerWithPersistenceExceptionTranslationEnabled() {
 		this.contextRunner.withConfiguration(AutoConfigurations.of(DataSourceAutoConfiguration.class))
-			.withPropertyValues("spring.dao.exceptiontranslation.enabled=true")
+			.withPropertyValues("spring.persistence.exceptiontranslation.enabled=true")
 			.run((context) -> assertThat(context.getBean(TransactionManager.class))
 				.isExactlyInstanceOf(JdbcTransactionManager.class));
 	}
 
 	@Test // gh-24321
-	void transactionManagerWithDaoExceptionTranslationDefault() {
+	void transactionManagerWithPersistenceExceptionTranslationDefault() {
 		this.contextRunner.withConfiguration(AutoConfigurations.of(DataSourceAutoConfiguration.class))
 			.run((context) -> assertThat(context.getBean(TransactionManager.class))
 				.isExactlyInstanceOf(JdbcTransactionManager.class));

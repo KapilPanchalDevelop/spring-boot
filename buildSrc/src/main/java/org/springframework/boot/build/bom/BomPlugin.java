@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.bom;
@@ -23,11 +24,12 @@ import org.gradle.api.publish.maven.MavenPom;
 import org.gradle.api.publish.maven.MavenPublication;
 import org.gradle.api.tasks.TaskProvider;
 
-import org.springframework.boot.build.MavenRepositoryPlugin;
 import org.springframework.boot.build.bom.Library.Group;
 import org.springframework.boot.build.bom.Library.Module;
 import org.springframework.boot.build.bom.bomr.MoveToSnapshots;
 import org.springframework.boot.build.bom.bomr.UpgradeBom;
+import org.springframework.boot.build.maven.repository.ConsumableMavenPublicationPlugin;
+import org.springframework.boot.build.maven.repository.OfflineMavenRepositoryPlugin;
 
 /**
  * {@link Plugin} for defining a bom. Dependencies are added as constraints in the
@@ -43,7 +45,8 @@ public class BomPlugin implements Plugin<Project> {
 	@Override
 	public void apply(Project project) {
 		PluginContainer plugins = project.getPlugins();
-		plugins.apply(MavenRepositoryPlugin.class);
+		plugins.apply(ConsumableMavenPublicationPlugin.class);
+		plugins.apply(OfflineMavenRepositoryPlugin.class);
 		plugins.apply(JavaPlatformPlugin.class);
 		JavaPlatformExtension javaPlatform = project.getExtensions().getByType(JavaPlatformExtension.class);
 		javaPlatform.allowDependencies();
@@ -75,7 +78,6 @@ public class BomPlugin implements Plugin<Project> {
 			.create(API_ENFORCED_CONFIGURATION_NAME, (configuration) -> {
 				configuration.setCanBeConsumed(false);
 				configuration.setCanBeResolved(false);
-				configuration.setVisible(false);
 			});
 		project.getConfigurations()
 			.getByName(JavaPlatformPlugin.ENFORCED_API_ELEMENTS_CONFIGURATION_NAME)

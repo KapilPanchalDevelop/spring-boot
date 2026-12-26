@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.docker.compose.core;
@@ -59,7 +60,7 @@ class ProcessRunner {
 
 	/**
 	 * Runs the given {@code command}. If the process exits with an error code other than
-	 * zero, an {@link ProcessExitException} will be thrown.
+	 * zero, a {@link ProcessExitException} will be thrown.
 	 * @param command the command to run
 	 * @return the output of the command
 	 * @throws ProcessExitException if execution failed
@@ -70,7 +71,7 @@ class ProcessRunner {
 
 	/**
 	 * Runs the given {@code command}. If the process exits with an error code other than
-	 * zero, an {@link ProcessExitException} will be thrown.
+	 * zero, a {@link ProcessExitException} will be thrown.
 	 * @param outputConsumer consumer used to accept output one line at a time
 	 * @param command the command to run
 	 * @return the output of the command

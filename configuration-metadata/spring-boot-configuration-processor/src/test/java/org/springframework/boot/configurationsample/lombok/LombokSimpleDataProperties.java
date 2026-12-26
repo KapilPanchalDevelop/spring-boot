@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.configurationsample.lombok;
@@ -22,6 +23,8 @@ import org.springframework.boot.configurationsample.TestConfigurationProperties;
 public class LombokSimpleDataProperties {
 
 	private final String id = "super-id";
+
+	private static final List<String> defaults = List.of("sample");
 
 	/**
 	 * Name description.

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.hibernate.autoconfigure.metrics;
@@ -177,7 +178,7 @@ class HibernateMetricsAutoConfigurationTests {
 	@Configuration(proxyBeanMethods = false)
 	static class MultipleEntityManagerFactoriesConfiguration {
 
-		private static final Class<?>[] PACKAGE_CLASSES = new Class<?>[] { MyEntity.class };
+		private static final Class<?>[] PACKAGE_CLASSES = { MyEntity.class };
 
 		@Primary
 		@Bean

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.testsupport.classpath.resources;
@@ -173,8 +174,8 @@ class ResourcesExtension implements BeforeEachCallback, AfterEachCallback, Param
 
 	/**
 	 * Holder for the thread context class loader that can be safely
-	 * {@link Store#put(Object, Object) stored} without it causing unwanted
-	 * {@link ClassLoader#close closure} of the class loader.
+	 * {@link Store#put(Object, Object) stored} without it causing unwanted closure of the
+	 * class loader.
 	 */
 	private static class Tccl {
 

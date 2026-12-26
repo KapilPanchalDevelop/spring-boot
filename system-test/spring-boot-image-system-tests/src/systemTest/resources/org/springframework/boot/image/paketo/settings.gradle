@@ -1,22 +1,11 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 pluginManagement {
-	evaluate(new File("{parentRootDir}/buildSrc/SpringRepositorySupport.groovy")).apply(this)
 	repositories {
-		exclusiveContent {
-			forRepository {
-				maven {
-					url = '{systemTestMavenRepository}'
-				}
-			}
-			filter {
-				includeGroup "org.springframework.boot"
-			}
-		}
-		spring.mavenRepositories()
-		gradlePluginPortal()
+		{offlineMavenRepository}
 	}
 	resolutionStrategy {
 		eachPlugin {

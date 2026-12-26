@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.observation.autoconfigure.condition;
@@ -42,11 +43,10 @@ public enum SemanticConventions {
 		if (!result.isBound()) {
 			return this.matchIfMissing;
 		}
-		return name().equalsIgnoreCase(result.get()) || getCanonicalName().equalsIgnoreCase(result.get());
+		return getCanonicalName(name()).equals(getCanonicalName(result.get()));
 	}
 
-	private String getCanonicalName() {
-		String name = name();
+	private static String getCanonicalName(String name) {
 		StringBuilder canonicalName = new StringBuilder(name.length());
 		name.chars()
 			.filter(Character::isLetterOrDigit)

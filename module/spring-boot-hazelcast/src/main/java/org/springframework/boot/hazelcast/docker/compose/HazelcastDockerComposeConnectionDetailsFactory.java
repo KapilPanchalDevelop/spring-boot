@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.hazelcast.docker.compose;
@@ -47,7 +48,7 @@ class HazelcastDockerComposeConnectionDetailsFactory
 		HazelcastDockerComposeConnectionDetails(RunningService service) {
 			super(service);
 			this.host = service.host();
-			this.port = service.ports().get(DEFAULT_PORT);
+			this.port = service.ports().getTcp(DEFAULT_PORT);
 			this.environment = new HazelcastEnvironment(service.env());
 		}
 

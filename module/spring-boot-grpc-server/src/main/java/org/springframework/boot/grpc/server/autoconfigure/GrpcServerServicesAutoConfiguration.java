@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.grpc.server.autoconfigure;
@@ -33,7 +34,7 @@ public final class GrpcServerServicesAutoConfiguration {
 	@Configuration(proxyBeanMethods = false)
 	@ConditionalOnClass(ProtoReflectionServiceV1.class)
 	@ConditionalOnBean(BindableService.class)
-	@ConditionalOnBooleanProperty(name = "spring.grpc.server.reflection.enabled", matchIfMissing = true)
+	@ConditionalOnBooleanProperty("spring.grpc.server.reflection.enabled")
 	static class GrpcServerReflectionServiceConfiguration {
 
 		@Bean

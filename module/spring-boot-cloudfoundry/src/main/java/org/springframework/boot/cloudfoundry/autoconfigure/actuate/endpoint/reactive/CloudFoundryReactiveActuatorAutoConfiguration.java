@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.cloudfoundry.autoconfigure.actuate.endpoint.reactive;
@@ -58,6 +59,13 @@ import org.springframework.web.server.WebFilter;
 /**
  * {@link EnableAutoConfiguration Auto-configuration} to expose actuator endpoints for
  * Cloud Foundry to use in a reactive environment.
+ * <p>
+ * The {@code /cloudfoundryapplication} path is reserved for Spring Boot's Cloud Foundry
+ * actuator endpoints, which are protected by their own security interceptor that
+ * validates Cloud Foundry tokens. Applications must not map their own endpoints,
+ * controllers, servlets, or filters under this path: Spring Boot provides no security
+ * guarantees for anything served there other than its own Cloud Foundry actuator
+ * endpoints.
  *
  * @author Madhura Bhave
  * @since 4.0.0

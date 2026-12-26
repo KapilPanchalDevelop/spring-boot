@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.freemarker.autoconfigure;
@@ -115,7 +116,7 @@ public class FreeMarkerProperties {
 	/**
 	 * List of template paths.
 	 */
-	private String[] templateLoaderPath = new String[] { DEFAULT_TEMPLATE_LOADER_PATH };
+	private String[] templateLoaderPath = { DEFAULT_TEMPLATE_LOADER_PATH };
 
 	/**
 	 * Whether to prefer file system access for template loading to enable hot detection
@@ -264,9 +265,9 @@ public class FreeMarkerProperties {
 	}
 
 	/**
-	 * Apply the given properties to a {@link AbstractTemplateViewResolver}. Use Object in
-	 * signature to avoid runtime dependency on MVC, which means that the template engine
-	 * can be used in a non-web application.
+	 * Apply the given properties to an {@link AbstractTemplateViewResolver}. Use Object
+	 * in signature to avoid runtime dependency on MVC, which means that the template
+	 * engine can be used in a non-web application.
 	 * @param viewResolver the resolver to apply the properties to.
 	 */
 	public void applyToMvcViewResolver(Object viewResolver) {

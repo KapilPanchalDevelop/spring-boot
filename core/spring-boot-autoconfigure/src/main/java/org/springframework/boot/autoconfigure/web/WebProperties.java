@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.autoconfigure.web;
@@ -252,7 +253,7 @@ public class WebProperties {
 					/**
 					 * List of patterns to apply to the content Version Strategy.
 					 */
-					private String[] paths = new String[] { "/**" };
+					private String[] paths = { "/**" };
 
 					public boolean isEnabled() {
 						return this.enabled;
@@ -293,7 +294,7 @@ public class WebProperties {
 					/**
 					 * List of patterns to apply to the fixed Version Strategy.
 					 */
-					private String[] paths = new String[] { "/**" };
+					private String[] paths = { "/**" };
 
 					/**
 					 * Version string to use for the fixed Version Strategy.

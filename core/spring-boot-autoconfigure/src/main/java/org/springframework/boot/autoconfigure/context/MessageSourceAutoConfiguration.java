@@ -1,8 +1,13 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.autoconfigure.context;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +23,8 @@ import org.springframework.boot.autoconfigure.condition.SearchStrategy;
 import org.springframework.boot.autoconfigure.condition.SpringBootCondition;
 import org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration.MessageSourceRuntimeHints;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ConditionContext;
@@ -30,6 +37,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.util.ConcurrentReferenceHashMap;
+import org.springframework.util.ConcurrentReferenceHashMap.ReferenceType;
 import org.springframework.util.StringUtils;
 
 /**
@@ -41,6 +49,7 @@ import org.springframework.util.StringUtils;
  * @author Marc Becker
  * @author Misagh Moayyed
  * @author Henrique (henriquejsza)
+ * @author Daniel Lykov
  * @since 1.5.0
  */
 @AutoConfiguration
@@ -69,23 +78,23 @@ public final class MessageSourceAutoConfiguration {
 
 	protected static class ResourceBundleCondition extends SpringBootCondition {
 
-		private static final ConcurrentReferenceHashMap<String, ConditionOutcome> cache = new ConcurrentReferenceHashMap<>();
+		private static final Bindable<List<String>> STRING_LIST = Bindable.listOf(String.class);
 
 		@Override
 		public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
-			String basename = context.getEnvironment().getProperty("spring.messages.basename", "messages");
-			ConditionOutcome outcome = cache.get(basename);
-			if (outcome == null) {
-				outcome = getMatchOutcomeForBasename(context, basename);
-				cache.put(basename, outcome);
-			}
-			return outcome;
+			ClassLoader classLoader = context.getClassLoader();
+			String basename = Binder.get(context.getEnvironment())
+				.bind("spring.messages.basename", STRING_LIST)
+				.map(StringUtils::collectionToCommaDelimitedString)
+				.orElse("messages");
+			return Cache.forClassLoader(classLoader)
+				.computeIfAbsent(basename, () -> getMatchOutcomeForBasename(classLoader, basename));
 		}
 
-		private ConditionOutcome getMatchOutcomeForBasename(ConditionContext context, String basename) {
+		private ConditionOutcome getMatchOutcomeForBasename(@Nullable ClassLoader classLoader, String basename) {
 			ConditionMessage.Builder message = ConditionMessage.forCondition("ResourceBundle");
-			for (String name : StringUtils.commaDelimitedListToStringArray(StringUtils.trimAllWhitespace(basename))) {
-				for (Resource resource : getResources(context.getClassLoader(), name)) {
+			for (String name : StringUtils.tokenizeToStringArray(basename, ",")) {
+				for (Resource resource : getResources(classLoader, name)) {
 					if (resource.exists()) {
 						return ConditionOutcome.match(message.found("bundle").items(resource));
 					}
@@ -103,6 +112,31 @@ public final class MessageSourceAutoConfiguration {
 			catch (Exception ex) {
 				return NO_RESOURCES;
 			}
+		}
+
+	}
+
+	static final class Cache {
+
+		private static final Cache none = new Cache(null);
+
+		private static final Map<ClassLoader, Cache> classloaderCaches = new ConcurrentReferenceHashMap<>(16,
+				ReferenceType.SOFT);
+
+		private final @Nullable Map<String, ConditionOutcome> outcomes;
+
+		private Cache(@Nullable Map<String, ConditionOutcome> outcomes) {
+			this.outcomes = outcomes;
+		}
+
+		ConditionOutcome computeIfAbsent(String basename, Supplier<ConditionOutcome> action) {
+			return (this.outcomes != null) ? this.outcomes.computeIfAbsent(basename, (key) -> action.get())
+					: action.get();
+		}
+
+		static Cache forClassLoader(@Nullable ClassLoader classLoader) {
+			return (classLoader != null) ? classloaderCaches.computeIfAbsent(classLoader,
+					(key) -> new Cache(new ConcurrentReferenceHashMap<>())) : none;
 		}
 
 	}

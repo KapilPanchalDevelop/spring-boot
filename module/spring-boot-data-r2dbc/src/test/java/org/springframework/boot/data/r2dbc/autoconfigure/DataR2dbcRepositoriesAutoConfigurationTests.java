@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.data.r2dbc.autoconfigure;
@@ -117,7 +118,7 @@ class DataR2dbcRepositoriesAutoConfigurationTests {
 		@Autowired
 		void initializeDatabase(ConnectionFactory connectionFactory) {
 			ResourceLoader resourceLoader = new DefaultResourceLoader();
-			Resource[] scripts = new Resource[] { resourceLoader.getResource("classpath:schema.sql"),
+			Resource[] scripts = { resourceLoader.getResource("classpath:schema.sql"),
 					resourceLoader.getResource("classpath:data.sql") };
 			new ResourceDatabasePopulator(scripts).populate(connectionFactory).block();
 		}

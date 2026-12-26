@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.io;
@@ -225,8 +226,8 @@ public class ApplicationResourceLoader extends DefaultResourceLoader {
 		 * a {@link FileSystemResource}.
 		 * @param location the location used to create the resource
 		 * @param resource the resource to check
-		 * @return the file path of the resource or {@code null} if the it is not possible
-		 * to represent the resource as a {@link FileSystemResource}.
+		 * @return the file path of the resource or {@code null} if it is not possible to
+		 * represent the resource as a {@link FileSystemResource}.
 		 */
 		@Nullable String resolveFilePath(String location, Resource resource);
 

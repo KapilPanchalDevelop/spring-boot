@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.buildpack.platform.json;
@@ -14,6 +15,7 @@ import tools.jackson.databind.JsonNode;
 import org.springframework.boot.buildpack.platform.json.MappedObjectTests.TestMappedObject.Person;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 /**
  * Tests for {@link MappedObject}.
@@ -76,6 +78,13 @@ class MappedObjectTests extends AbstractJsonTests {
 		assertThat(person.getName().getFullName()).isEqualTo("dr spring boot");
 	}
 
+	@Test
+	void valueAtWhenMethodNameHasNoPropertyThrowsException() {
+		TestMappedObject.Unnamed unnamed = this.mapped.valueAt("/person", TestMappedObject.Unnamed.class);
+		assertThat(unnamed).isNotNull();
+		assertThatIllegalStateException().isThrownBy(unnamed::get).withMessage("Missing name");
+	}
+
 	/**
 	 * {@link MappedObject} for testing.
 	 */
@@ -87,6 +96,12 @@ class MappedObjectTests extends AbstractJsonTests {
 
 		static TestMappedObject of(InputStream content) throws IOException {
 			return of(content, TestMappedObject::new);
+		}
+
+		interface Unnamed {
+
+			String get();
+
 		}
 
 		interface Person {

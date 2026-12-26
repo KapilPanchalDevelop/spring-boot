@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jetty.servlet;
@@ -64,6 +65,7 @@ import org.springframework.boot.jetty.JettyWebServer;
 import org.springframework.boot.jetty.JettyWebServerFactory;
 import org.springframework.boot.web.error.ErrorPage;
 import org.springframework.boot.web.server.Cookie.SameSite;
+import org.springframework.boot.web.server.ForwardedRequestHeaders;
 import org.springframework.boot.web.server.MimeMappings;
 import org.springframework.boot.web.server.Shutdown;
 import org.springframework.boot.web.server.Ssl;
@@ -101,6 +103,7 @@ import org.springframework.util.StringUtils;
  * @author Henri Kerola
  * @author Moritz Halbritter
  * @author Onur Kagan Ozcan
+ * @author WooSeung Kim
  * @since 4.0.0
  * @see #setPort(int)
  * @see #setConfigurations(Collection)
@@ -155,20 +158,18 @@ public class JettyServletWebServerFactory extends JettyWebServerFactory
 		configureWebAppContext(context, tempDirs, initializers);
 		server.setHandler(addHandlerWrappers(context));
 		logger.info("Server initialized with port: " + port);
-		if (this.getMaxConnections() > -1) {
-			server.addBean(new NetworkConnectionLimit(this.getMaxConnections(), server.getConnectors()));
-		}
 		if (Ssl.isEnabled(getSsl())) {
 			customizeSsl(server, address);
+		}
+		if (this.getMaxConnections() > -1) {
+			server.addBean(new NetworkConnectionLimit(this.getMaxConnections(), server.getConnectors()));
 		}
 		for (JettyServerCustomizer customizer : getServerCustomizers()) {
 			customizer.customize(server);
 		}
-		if (this.isUseForwardHeaders()) {
-			new ForwardHeadersCustomizer(true).customize(server);
-		}
-		else if (this.isUseRfcForwardHeader()) {
-			new ForwardHeadersCustomizer(false).customize(server);
+		ForwardedRequestHeaders forwardedHeaders = getForwardedRequestHeaders();
+		if (forwardedHeaders != null) {
+			new ForwardHeadersCustomizer(forwardedHeaders).customize(server);
 		}
 		if (getShutdown() == Shutdown.GRACEFUL) {
 			GracefulHandler gracefulHandler = new GracefulHandler();

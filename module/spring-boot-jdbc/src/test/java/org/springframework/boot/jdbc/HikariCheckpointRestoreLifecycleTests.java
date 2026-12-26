@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc;
@@ -17,6 +18,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
@@ -31,14 +33,16 @@ class HikariCheckpointRestoreLifecycleTests {
 
 	private final HikariDataSource dataSource;
 
+	private final ConfigurableApplicationContext applicationContext;
+
 	HikariCheckpointRestoreLifecycleTests() {
 		HikariConfig config = new HikariConfig();
 		config.setAllowPoolSuspension(true);
 		config.setJdbcUrl("jdbc:hsqldb:mem:test-" + UUID.randomUUID());
 		config.setPoolName("lifecycle-tests");
 		this.dataSource = new HikariDataSource(config);
-		this.lifecycle = new HikariCheckpointRestoreLifecycle(this.dataSource,
-				mock(ConfigurableApplicationContext.class));
+		this.applicationContext = mock(ConfigurableApplicationContext.class);
+		this.lifecycle = new HikariCheckpointRestoreLifecycle(this.dataSource, this.applicationContext);
 	}
 
 	@Test
@@ -68,6 +72,14 @@ class HikariCheckpointRestoreLifecycleTests {
 		assertThat(this.dataSource.isRunning()).isTrue();
 		assertThat(this.dataSource.isClosed()).isFalse();
 		assertThat(this.lifecycle.isRunning()).isTrue();
+	}
+
+	@Test
+	void whenApplicationContextIsClosedThenStopShouldNotSuspendPool() {
+		given(this.applicationContext.isClosed()).willReturn(true);
+		assertThat(this.lifecycle.isRunning()).isTrue();
+		this.lifecycle.stop();
+		assertThat(this.dataSource.isRunning()).isTrue();
 	}
 
 	@Test

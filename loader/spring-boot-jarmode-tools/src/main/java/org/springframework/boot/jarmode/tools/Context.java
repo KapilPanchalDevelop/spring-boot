@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jarmode.tools;
@@ -47,7 +48,7 @@ class Context {
 	 */
 	Context(File archiveFile, File workingDir) {
 		Assert.state(isExistingFile(archiveFile), "Unable to find source archive");
-		Assert.state(isJarOrWar(archiveFile), "Source archive " + archiveFile + " must end with .jar or .war");
+		Assert.state(isJarOrWar(archiveFile), () -> "Source archive " + archiveFile + " must end with .jar or .war");
 		this.archiveFile = archiveFile;
 		this.workingDir = workingDir;
 		this.relativeDir = deduceRelativeDir(archiveFile.getParentFile(), this.workingDir);

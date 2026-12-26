@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.image.paketo;
@@ -58,7 +59,7 @@ class PaketoBuilderTests {
 	@BeforeEach
 	void configureGradleBuild() {
 		this.gradleBuild.scriptProperty("systemTestMavenRepository",
-				new File("build/system-test-maven-repository").getAbsoluteFile().toURI().toASCIIString());
+				new File("build/offline-maven-repository").getAbsoluteFile().toURI().toASCIIString());
 		this.gradleBuild.scriptPropertyFrom(new File("../../gradle.properties"), "nativeBuildToolsVersion");
 		this.gradleBuild.expectDeprecationMessages("BPL_SPRING_CLOUD_BINDINGS_ENABLED.*true.*Deprecated");
 		this.gradleBuild.expectDeprecationMessages("Command \"packages\" is deprecated, use `syft scan` instead");
@@ -84,7 +85,7 @@ class PaketoBuilderTests {
 					"io.buildpacks.stacks.resolute.tiny");
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/executable-jar", "paketo-buildpacks/dist-zip",
 							"paketo-buildpacks/spring-boot");
 				metadata.processOfType("web")
@@ -160,7 +161,7 @@ class PaketoBuilderTests {
 			ContainerConfig config = container.getContainerInfo().getConfig();
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/dist-zip", "paketo-buildpacks/spring-boot");
 				String launcher = "/workspace/" + projectName + "-boot/bin/" + projectName;
 				metadata.processOfType("web").containsExactly(launcher);
@@ -197,7 +198,7 @@ class PaketoBuilderTests {
 			ContainerConfig config = container.getContainerInfo().getConfig();
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/dist-zip", "paketo-buildpacks/spring-boot");
 				String launcher = "/workspace/" + projectName + "/bin/" + projectName;
 				metadata.processOfType("web").containsExactly(launcher);
@@ -236,7 +237,7 @@ class PaketoBuilderTests {
 			assertLabelsMatchManifestAttributes(config);
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/executable-jar", "paketo-buildpacks/dist-zip",
 							"paketo-buildpacks/spring-boot");
 				metadata.processOfType("web")
@@ -268,7 +269,7 @@ class PaketoBuilderTests {
 			ContainerConfig config = container.getContainerInfo().getConfig();
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/apache-tomcat", "paketo-buildpacks/dist-zip",
 							"paketo-buildpacks/spring-boot");
 				metadata.processOfType("web")
@@ -319,7 +320,7 @@ class PaketoBuilderTests {
 			assertLabelsMatchManifestAttributes(config);
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/executable-jar", "paketo-buildpacks/spring-boot",
 							"paketo-buildpacks/native-image");
 				metadata.processOfType("web")
@@ -349,7 +350,7 @@ class PaketoBuilderTests {
 			assertLabelsMatchManifestAttributes(config);
 			ImageAssertions.assertThat(config).buildMetadata((metadata) -> {
 				metadata.buildpacks()
-					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/bellsoft-liberica",
+					.contains("paketo-buildpacks/ca-certificates", "paketo-buildpacks/jvm-vendors",
 							"paketo-buildpacks/executable-jar", "paketo-buildpacks/dist-zip",
 							"paketo-buildpacks/spring-boot");
 				metadata.processOfType("web")
@@ -482,11 +483,13 @@ class PaketoBuilderTests {
 		DigestCapturingCondition digest = new DigestCapturingCondition();
 		ImageAssertions.assertThat(config).lifecycleMetadata((metadata) -> metadata.sbomLayerSha().has(digest));
 		ImageAssertions.assertThat(imageReference).layer(digest.getDigest(), (layer) -> {
-			layer.entries().contains("/layers/sbom/launch/paketo-buildpacks_bellsoft-liberica/jre/sbom.syft.json");
-			layer.jsonEntry("/layers/sbom/launch/paketo-buildpacks_bellsoft-liberica/jre/sbom.syft.json", (json) -> {
-				json.extractingJsonPathStringValue("$.Artifacts[0].Name").isEqualTo("BellSoft Liberica JRE");
-				json.extractingJsonPathStringValue("$.Artifacts[0].Version").startsWith(javaMajorVersion());
-			});
+			layer.entries()
+				.contains("/layers/sbom/launch/paketo-buildpacks_jvm-vendors/jre-bellsoft-liberica/sbom.syft.json");
+			layer.jsonEntry("/layers/sbom/launch/paketo-buildpacks_jvm-vendors/jre-bellsoft-liberica/sbom.syft.json",
+					(json) -> {
+						json.extractingJsonPathStringValue("$.Artifacts[0].Name").isEqualTo("BellSoft Liberica JRE");
+						json.extractingJsonPathStringValue("$.Artifacts[0].Version").startsWith(javaMajorVersion());
+					});
 		});
 	}
 

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server;
@@ -55,6 +56,8 @@ public abstract class AbstractConfigurableWebServerFactory implements Configurab
 	private @Nullable Compression compression;
 
 	private @Nullable String serverHeader;
+
+	private @Nullable ForwardedRequestHeaders forwardedRequestHeaders;
 
 	private Shutdown shutdown = Shutdown.IMMEDIATE;
 
@@ -168,6 +171,15 @@ public abstract class AbstractConfigurableWebServerFactory implements Configurab
 	@Override
 	public void setServerHeader(@Nullable String serverHeader) {
 		this.serverHeader = serverHeader;
+	}
+
+	public @Nullable ForwardedRequestHeaders getForwardedRequestHeaders() {
+		return this.forwardedRequestHeaders;
+	}
+
+	@Override
+	public void setForwardedRequestHeaders(@Nullable ForwardedRequestHeaders forwardedRequestHeaders) {
+		this.forwardedRequestHeaders = forwardedRequestHeaders;
 	}
 
 	@Override

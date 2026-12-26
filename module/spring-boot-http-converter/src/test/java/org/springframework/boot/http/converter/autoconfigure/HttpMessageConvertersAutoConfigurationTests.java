@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.converter.autoconfigure;
@@ -302,6 +303,47 @@ class HttpMessageConvertersAutoConfigurationTests {
 	}
 
 	@Test
+	void kotlinSerializationUsesLimitedPredicateWhenOnlyJsonbIsAvailable() {
+		allOptionsRunner()
+			.withClassLoader(new FilteredClassLoader(JsonMapper.class.getPackage().getName(),
+					ObjectMapper.class.getPackage().getName(), Gson.class.getPackage().getName()))
+			.run((context) -> {
+				assertConverterIsRegistered(context, JsonbHttpMessageConverter.class);
+				KotlinSerializationJsonHttpMessageConverter converter = findConverter(getServerConverters(context),
+						KotlinSerializationJsonHttpMessageConverter.class);
+				assertThat(converter.canWrite(Map.class, MediaType.APPLICATION_JSON)).isFalse();
+			});
+	}
+
+	@Test
+	void kotlinSerializationUsesLimitedPredicateWhenOnlyJsonbApiIsAvailable() {
+		this.contextRunner
+			.withClassLoader(new FilteredClassLoader(JsonMapper.class.getPackage().getName(),
+					ObjectMapper.class.getPackage().getName(), Gson.class.getPackage().getName()))
+			.withBean(Json.class, () -> Json.Default)
+			.run((context) -> {
+				assertConverterIsNotRegistered(context, JsonbHttpMessageConverter.class);
+				KotlinSerializationJsonHttpMessageConverter converter = findConverter(getServerConverters(context),
+						KotlinSerializationJsonHttpMessageConverter.class);
+				assertThat(converter.canWrite(Map.class, MediaType.APPLICATION_JSON)).isFalse();
+			});
+	}
+
+	@Test
+	void kotlinSerializationUsesUnrestrictedPredicateWhenNoOtherJsonConverterIsAvailable() {
+		this.contextRunner
+			.withClassLoader(new FilteredClassLoader(JsonMapper.class.getPackage().getName(),
+					ObjectMapper.class.getPackage().getName(), Gson.class.getPackage().getName(),
+					Jsonb.class.getPackage().getName()))
+			.withBean(Json.class, () -> Json.Default)
+			.run((context) -> {
+				KotlinSerializationJsonHttpMessageConverter converter = findConverter(getServerConverters(context),
+						KotlinSerializationJsonHttpMessageConverter.class);
+				assertThat(converter.canWrite(Map.class, MediaType.APPLICATION_JSON)).isTrue();
+			});
+	}
+
+	@Test
 	void stringDefaultConverter() {
 		this.contextRunner.run((context) -> assertConverterIsRegistered(context, StringHttpMessageConverter.class));
 	}
@@ -316,6 +358,12 @@ class HttpMessageConvertersAutoConfigurationTests {
 				.filteredOn((converter) -> converter instanceof StringHttpMessageConverter)
 				.hasSize(2);
 		});
+	}
+
+	@Test
+	void stringCustomConverterWithCustomizer() {
+		this.contextRunner.withUserConfiguration(CustomStringConverterConfig.class)
+			.run((context) -> assertConverterIsRegistered(context, CustomStringConverter.class));
 	}
 
 	@Test
@@ -430,6 +478,12 @@ class HttpMessageConvertersAutoConfigurationTests {
 	@Test
 	void defaultClientConvertersCustomizerHasOrderZero() {
 		defaultConvertersCustomizerHasOrderZero(DefaultClientHttpMessageConvertersCustomizer.class);
+	}
+
+	@Test
+	void stringConvertersCustomizerHasOrderZero() {
+		defaultConvertersCustomizerHasOrderZero(
+				HttpMessageConvertersAutoConfiguration.StringHttpMessageConvertersCustomizer.class);
 	}
 
 	private <T> void defaultConvertersCustomizerHasOrderZero(Class<T> customizerType) {
@@ -671,6 +725,21 @@ class HttpMessageConvertersAutoConfigurationTests {
 	}
 
 	@Configuration(proxyBeanMethods = false)
+	static class CustomStringConverterConfig {
+
+		@Bean
+		ServerHttpMessageConvertersCustomizer stringServerCustomizer() {
+			return (configurer) -> configurer.withStringConverter(new CustomStringConverter());
+		}
+
+		@Bean
+		ClientHttpMessageConvertersCustomizer stringClientCustomizer() {
+			return (configurer) -> configurer.withStringConverter(new CustomStringConverter());
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
 	static class TypeConstrainedConverterConfiguration {
 
 		@Bean
@@ -703,6 +772,10 @@ class HttpMessageConvertersAutoConfigurationTests {
 				throws IOException, HttpMessageNotWritableException {
 
 		}
+
+	}
+
+	static class CustomStringConverter extends StringHttpMessageConverter {
 
 	}
 

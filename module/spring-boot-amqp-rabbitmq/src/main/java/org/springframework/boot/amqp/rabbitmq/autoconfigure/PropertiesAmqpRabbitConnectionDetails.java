@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.amqp.rabbitmq.autoconfigure;
@@ -15,6 +16,8 @@ import org.springframework.util.StringUtils;
  * Adapts {@link AmqpRabbitProperties} to {@link AmqpRabbitConnectionDetails}.
  *
  * @author Eddú Meléndez
+ * @author Mohamed Aziz Hadjkacem
+ * @author Phillip Webb
  */
 class PropertiesAmqpRabbitConnectionDetails implements AmqpRabbitConnectionDetails {
 
@@ -29,26 +32,30 @@ class PropertiesAmqpRabbitConnectionDetails implements AmqpRabbitConnectionDetai
 
 	@Override
 	public Address getAddress() {
-		String address = this.properties.determineAddress();
-		int portSeparatorIndex = address.lastIndexOf(':');
-		String host = address.substring(0, portSeparatorIndex);
-		String port = address.substring(portSeparatorIndex + 1);
-		return new Address(host, Integer.parseInt(port));
+		RabbitUri primaryUri = primaryUri();
+		boolean secure = StringUtils.hasText(this.properties.getSsl().getBundle());
+		if (RabbitUri.NONE.equals(primaryUri)) {
+			String host = this.properties.getHost();
+			Integer port = this.properties.getPort();
+			Assert.state(host != null, "Missing RabbitMQ host");
+			return new Address(host, (port != null) ? port : RabbitUri.NONE.determineOrDefaultPort(secure));
+		}
+		return new Address(primaryUri.determineHost(null), primaryUri.determineOrDefaultPort(secure));
 	}
 
 	@Override
-	public String getUsername() {
-		return this.properties.determineUsername();
+	public @Nullable String getUsername() {
+		return primaryUri().determineUsername(this.properties.getUsername());
 	}
 
 	@Override
 	public @Nullable String getPassword() {
-		return this.properties.determinePassword();
+		return primaryUri().determinePassword(this.properties.getPassword());
 	}
 
 	@Override
 	public @Nullable String getVirtualHost() {
-		return this.properties.determineVirtualHost();
+		return primaryUri().determineVirtualHost(this.properties.getVirtualHost());
 	}
 
 	@Override
@@ -59,6 +66,10 @@ class PropertiesAmqpRabbitConnectionDetails implements AmqpRabbitConnectionDetai
 			return this.sslBundles.getBundle(bundle);
 		}
 		return null;
+	}
+
+	private RabbitUri primaryUri() {
+		return RabbitUri.of(this.properties.getAddress());
 	}
 
 }

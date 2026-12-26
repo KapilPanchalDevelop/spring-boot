@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.loader.jar;
@@ -16,6 +17,7 @@ import java.util.zip.InflaterInputStream;
  * available() results.
  *
  * @author Phillip Webb
+ * @author Jan Mohr
  */
 class ZipInflaterInputStream extends InflaterInputStream {
 
@@ -38,6 +40,18 @@ class ZipInflaterInputStream extends InflaterInputStream {
 	@Override
 	public int available() throws IOException {
 		return (this.available >= 0) ? this.available : super.available();
+	}
+
+	@Override
+	public byte[] readAllBytes() throws IOException {
+		if (this.available < 0) {
+			return super.readAllBytes();
+		}
+		byte[] bytes = new byte[this.available];
+		if (readNBytes(bytes, 0, bytes.length) != bytes.length) {
+			throw new EOFException("Unexpected end of ZLIB input stream");
+		}
+		return bytes;
 	}
 
 	@Override

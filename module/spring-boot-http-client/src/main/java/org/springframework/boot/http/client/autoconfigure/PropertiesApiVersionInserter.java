@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.client.autoconfigure;
@@ -44,7 +45,7 @@ public final class PropertiesApiVersionInserter implements ApiVersionInserter {
 	 * Factory method to get a new {@link PropertiesApiVersionInserter} for the given
 	 * properties.
 	 * @param properties the API version properties
-	 * @return an {@link PropertiesApiVersionInserter} configured from the properties
+	 * @return a {@link PropertiesApiVersionInserter} configured from the properties
 	 */
 	public static PropertiesApiVersionInserter get(ApiversionProperties.Insert properties) {
 		Builder builder = builder(properties);

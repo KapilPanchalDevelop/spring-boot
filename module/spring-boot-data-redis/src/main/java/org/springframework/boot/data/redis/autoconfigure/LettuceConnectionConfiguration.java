@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.data.redis.autoconfigure;
@@ -220,7 +221,7 @@ class LettuceConnectionConfiguration extends DataRedisConnectionConfiguration {
 	}
 
 	private ClientOptions.Builder initializeClientOptionsBuilder() {
-		if (getProperties().getCluster() != null) {
+		if (this.mode == Mode.CLUSTER) {
 			ClusterClientOptions.Builder builder = ClusterClientOptions.builder();
 			Refresh refreshProperties = getProperties().getLettuce().getCluster().getRefresh();
 			Builder refreshBuilder = ClusterTopologyRefreshOptions.builder()

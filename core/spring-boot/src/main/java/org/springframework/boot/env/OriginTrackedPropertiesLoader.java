@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.env;
@@ -104,7 +105,7 @@ class OriginTrackedPropertiesLoader {
 
 	private void loadKeyAndValue(boolean expandLists, Document document, CharacterReader reader, StringBuilder buffer)
 			throws IOException {
-		String key = loadKey(buffer, reader).trim();
+		String key = loadKey(buffer, reader);
 		if (expandLists && key.endsWith("[]")) {
 			key = key.substring(0, key.length() - 2);
 			int index = 0;
@@ -125,17 +126,14 @@ class OriginTrackedPropertiesLoader {
 
 	private String loadKey(StringBuilder buffer, CharacterReader reader) throws IOException {
 		buffer.setLength(0);
-		boolean previousWhitespace = false;
-		while (!reader.isEndOfLine()) {
-			if (reader.isPropertyDelimiter()) {
-				reader.read();
-				return buffer.toString();
-			}
-			if (!reader.isWhiteSpace() && previousWhitespace) {
-				return buffer.toString();
-			}
-			previousWhitespace = reader.isWhiteSpace();
+		while (!reader.isEndOfLine() && !reader.isWhiteSpace() && !reader.isPropertyDelimiter()) {
 			buffer.append(reader.getCharacter());
+			reader.read();
+		}
+		while (reader.isWhiteSpace()) {
+			reader.read();
+		}
+		if (reader.isPropertyDelimiter()) {
 			reader.read();
 		}
 		return buffer.toString();
@@ -165,14 +163,16 @@ class OriginTrackedPropertiesLoader {
 		result = result && readAndExpect(reader, reader::isHyphenCharacter);
 		result = result && readAndExpect(reader, reader::isHyphenCharacter);
 		if (!reader.isEndOfLine()) {
-			reader.read();
-			reader.skipWhitespace();
+			reader.read(false);
+			while (reader.isWhiteSpace()) {
+				reader.read(false);
+			}
 		}
 		return result && reader.isEndOfLine();
 	}
 
 	private boolean readAndExpect(CharacterReader reader, BooleanSupplier check) throws IOException {
-		reader.read();
+		reader.read(false);
 		return check.getAsBoolean();
 	}
 
@@ -205,13 +205,17 @@ class OriginTrackedPropertiesLoader {
 		}
 
 		boolean read() throws IOException {
+			return read(true);
+		}
+
+		boolean read(boolean readEscaped) throws IOException {
 			this.escaped = false;
 			this.character = this.reader.read();
 			this.columnNumber++;
 			if (this.columnNumber == 0) {
 				skipWhitespace();
 			}
-			if (this.character == '\\') {
+			if (readEscaped && this.character == '\\') {
 				this.escaped = true;
 				readEscaped();
 			}

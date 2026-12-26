@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.buildpack.platform.io;
@@ -11,6 +12,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
 
 import org.jspecify.annotations.Nullable;
 
@@ -149,19 +151,18 @@ public class InspectedContent implements Content {
 
 		@Override
 		public void write(byte[] b, int off, int len) throws IOException {
-			int size = len - off;
-			if (this.tempFile == null && (this.size + size) > MEMORY_LIMIT) {
+			if (this.tempFile == null && (this.size + len) > MEMORY_LIMIT) {
 				convertToTempFile();
 			}
 			this.delegate.write(b, off, len);
 			for (Inspector inspector : this.inspectors) {
 				inspector.update(b, off, len);
 			}
-			this.size += size;
+			this.size += len;
 		}
 
 		private void convertToTempFile() throws IOException {
-			this.tempFile = File.createTempFile("buildpack", ".tmp");
+			this.tempFile = Files.createTempFile("buildpack", ".tmp").toFile();
 			byte[] bytes = ((ByteArrayOutputStream) this.delegate).toByteArray();
 			this.delegate = new FileOutputStream(this.tempFile);
 			StreamUtils.copy(bytes, this.delegate);

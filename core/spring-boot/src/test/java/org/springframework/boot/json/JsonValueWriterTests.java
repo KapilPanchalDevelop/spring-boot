@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.json;
@@ -140,6 +141,26 @@ class JsonValueWriterTests {
 		assertThat(write(Long.valueOf(123L))).isEqualTo("123");
 		assertThat(write(Double.valueOf(2.0))).isEqualTo("2.0");
 		assertThat(write(Float.valueOf(2.0f))).isEqualTo("2.0");
+	}
+
+	@Test
+	void writeWhenNotANumber() {
+		assertThat(write(Double.NaN)).isEqualTo(quoted("NaN"));
+		assertThat(write(Float.NaN)).isEqualTo(quoted("NaN"));
+		assertThat(write(new double[] { 1.0, Double.NaN })).isEqualTo("""
+				[1.0,"NaN"]""");
+	}
+
+	@Test
+	void writeWhenPositiveInfinity() {
+		assertThat(write(Double.POSITIVE_INFINITY)).isEqualTo(quoted("Infinity"));
+		assertThat(write(Float.POSITIVE_INFINITY)).isEqualTo(quoted("Infinity"));
+	}
+
+	@Test
+	void writeWhenNegativeInfinity() {
+		assertThat(write(Double.NEGATIVE_INFINITY)).isEqualTo(quoted("-Infinity"));
+		assertThat(write(Float.NEGATIVE_INFINITY)).isEqualTo(quoted("-Infinity"));
 	}
 
 	@Test

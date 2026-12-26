@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.cli.command.init;
@@ -150,7 +151,7 @@ public abstract class AbstractHttpClientMockTests {
 
 		@Nullable String fileName;
 
-		byte[] content = new byte[] { 0, 0, 0, 0 };
+		byte[] content = { 0, 0, 0, 0 };
 
 		MockHttpProjectGenerationRequest(@Nullable String contentType, @Nullable String fileName) {
 			this(contentType, fileName, new byte[] { 0, 0, 0, 0 });

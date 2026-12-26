@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.management;
@@ -178,7 +179,7 @@ public class HeapDumpWebEndpoint {
 
 		private File createTempFile() throws IOException {
 			String date = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm").format(LocalDateTime.now());
-			File file = File.createTempFile("heap-" + date, ".hprof");
+			File file = Files.createTempFile("heap-" + date, ".hprof").toFile();
 			file.delete();
 			return file;
 		}

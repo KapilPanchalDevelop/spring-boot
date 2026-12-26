@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.bom.bomr.version;
@@ -113,6 +114,11 @@ class ArtifactVersionDependencyVersionTests {
 	@Test
 	void isSnapshotForWhenNotSnapshotShouldReturnFalse() {
 		assertThat(version("1.10.1-M1").isSnapshotFor(version("1.10.1"))).isFalse();
+	}
+
+	@Test
+	void isSnapshotForWhenSnapshotForMultipleComponentsReleaseShouldReturnFalse() {
+		assertThat(version("1.10.2-SNAPSHOT").isSnapshotFor(DependencyVersion.parse("1.10.2.1"))).isFalse();
 	}
 
 	private ArtifactVersionDependencyVersion version(String version) {

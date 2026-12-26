@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.amqp.rabbitmq.docker.compose;
@@ -26,7 +27,7 @@ class RabbitEnvironmentTests {
 	@Test
 	void getUsernameWhenNoRabbitmqDefaultUser() {
 		RabbitEnvironment environment = new RabbitEnvironment(Collections.emptyMap());
-		assertThat(environment.getUsername()).isEqualTo("guest");
+		assertThat(environment.getUsername()).isNull();
 	}
 
 	@Test
@@ -44,7 +45,7 @@ class RabbitEnvironmentTests {
 	@Test
 	void getPasswordWhenNoRabbitmqDefaultPass() {
 		RabbitEnvironment environment = new RabbitEnvironment(Collections.emptyMap());
-		assertThat(environment.getPassword()).isEqualTo("guest");
+		assertThat(environment.getPassword()).isNull();
 	}
 
 	@Test
@@ -64,7 +65,7 @@ class RabbitEnvironmentTests {
 		Map<String, @Nullable String> env = new HashMap<>();
 		env.put("RABBITMQ_DEFAULT_USER", null);
 		RabbitEnvironment environment = new RabbitEnvironment(env);
-		assertThat(environment.getUsername()).isEqualTo("guest");
+		assertThat(environment.getUsername()).isNull();
 	}
 
 	@Test
@@ -72,7 +73,7 @@ class RabbitEnvironmentTests {
 		Map<String, @Nullable String> env = new HashMap<>();
 		env.put("RABBITMQ_DEFAULT_PASS", null);
 		RabbitEnvironment environment = new RabbitEnvironment(env);
-		assertThat(environment.getPassword()).isEqualTo("guest");
+		assertThat(environment.getPassword()).isNull();
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.amqp.docker.compose;
@@ -32,10 +33,9 @@ class RabbitMqAmqpDockerComposeConnectionDetailsFactory extends AbstractAmqpDock
 		return new AmqpEnvironment(username, password);
 	}
 
-	private String extract(Map<String, @Nullable String> env, String key, String fallbackKey) {
+	private @Nullable String extract(Map<String, @Nullable String> env, String key, String fallbackKey) {
 		String value = env.get(key);
-		value = (value != null) ? value : env.get(fallbackKey);
-		return (value != null) ? value : "guest";
+		return (value != null) ? value : env.get(fallbackKey);
 	}
 
 }

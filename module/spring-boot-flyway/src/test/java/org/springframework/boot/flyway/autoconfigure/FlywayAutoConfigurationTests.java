@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.flyway.autoconfigure;
@@ -190,8 +191,8 @@ class FlywayAutoConfigurationTests {
 		this.contextRunner
 			.withUserConfiguration(EmbeddedDataSourceConfiguration.class, JdbcConnectionDetailsConfiguration.class,
 					MockFlywayMigrationStrategy.class)
-			.withPropertyValues("spring.datasource.url=jdbc:hsqldb:mem:flywaytest", "spring.datasource.user=some-user",
-					"spring.datasource.password=some-password",
+			.withPropertyValues("spring.datasource.url=jdbc:hsqldb:mem:flywaytest",
+					"spring.datasource.username=some-user", "spring.datasource.password=some-password",
 					"spring.datasource.driver-class-name=org.hsqldb.jdbc.JDBCDriver")
 			.run((context) -> {
 				Flyway flyway = context.getBean(Flyway.class);

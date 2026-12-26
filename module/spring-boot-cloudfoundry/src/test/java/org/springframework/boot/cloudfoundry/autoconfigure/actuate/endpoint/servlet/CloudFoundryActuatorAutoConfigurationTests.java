@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.cloudfoundry.autoconfigure.actuate.endpoint.servlet;
@@ -226,6 +227,18 @@ class CloudFoundryActuatorAutoConfigurationTests {
 					.contentType(MediaType.APPLICATION_JSON)).andExpect(status().isServiceUnavailable());
 				// If CORS fails we'll get a 403, if it works we get service unavailable
 				// because of "Cloud controller URL is not available"
+			});
+	}
+
+	@Test
+	void otherPathsAreProtectedByDefaultWebSecurity() {
+		this.contextRunner.withPropertyValues("VCAP_APPLICATION:---", "vcap.application.application_id:my-app-id")
+			.run((context) -> {
+				MockMvc mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+				// 503 due to missing cloud controller URL
+				mockMvc.perform(get(BASE_PATH)).andExpect(status().isServiceUnavailable());
+				// 401 due to default web security
+				mockMvc.perform(get("/elsewhere")).andExpect(status().isUnauthorized());
 			});
 	}
 

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.maven;
@@ -140,7 +141,7 @@ public class ProcessTestAotMojo extends AbstractAotMojo {
 	}
 
 	protected URL[] getClassPath(boolean includeJUnitPlatformLauncher) throws Exception {
-		File[] directories = new File[] { this.testClassesDirectory, this.generatedTestClasses, this.classesDirectory,
+		File[] directories = { this.testClassesDirectory, this.generatedTestClasses, this.classesDirectory,
 				this.generatedClasses };
 		URL[] classPath = getClassPath(directories, DEVTOOLS_EXCLUDE_FILTER);
 		if (!includeJUnitPlatformLauncher || this.project.getArtifactMap()

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.pulsar.autoconfigure;
@@ -20,6 +21,7 @@ import org.springframework.pulsar.core.PulsarConsumerFactory;
  *
  * @author Chris Bono
  */
+@SuppressWarnings("removal")
 class PulsarContainerFactoryCustomizers {
 
 	private final List<PulsarContainerFactoryCustomizer<?>> customizers;

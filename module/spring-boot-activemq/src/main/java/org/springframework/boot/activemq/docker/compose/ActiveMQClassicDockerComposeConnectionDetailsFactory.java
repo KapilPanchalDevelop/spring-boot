@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.activemq.docker.compose;
@@ -46,7 +47,7 @@ class ActiveMQClassicDockerComposeConnectionDetailsFactory
 		protected ActiveMQDockerComposeConnectionDetails(RunningService service) {
 			super(service);
 			this.environment = new ActiveMQClassicEnvironment(service.env());
-			this.brokerUrl = "tcp://" + service.host() + ":" + service.ports().get(ACTIVEMQ_PORT);
+			this.brokerUrl = "tcp://" + service.host() + ":" + service.ports().getTcp(ACTIVEMQ_PORT);
 		}
 
 		@Override

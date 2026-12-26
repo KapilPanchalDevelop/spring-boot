@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.health.autoconfigure.contributor;
@@ -26,8 +27,8 @@ abstract class AbstractCompositeHealthContributorConfiguration<C, I extends C, B
 	private final Function<B, I> indicatorFactory;
 
 	/**
-	 * Creates a {@code AbstractCompositeHealthContributorConfiguration} that will use the
-	 * given {@code indicatorFactory} to create health indicator instances.
+	 * Creates an {@code AbstractCompositeHealthContributorConfiguration} that will use
+	 * the given {@code indicatorFactory} to create health indicator instances.
 	 * @param indicatorFactory the function to create health indicators
 	 */
 	protected AbstractCompositeHealthContributorConfiguration(Function<B, I> indicatorFactory) {

@@ -1,12 +1,12 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.validation.beanvalidation;
 
 import java.lang.annotation.Annotation;
 
-import org.springframework.core.annotation.MergedAnnotations;
 import org.springframework.core.annotation.MergedAnnotations.SearchStrategy;
 
 /**
@@ -46,7 +46,7 @@ public interface MethodValidationExcludeFilter {
 	 */
 	static MethodValidationExcludeFilter byAnnotation(Class<? extends Annotation> annotationType,
 			SearchStrategy searchStrategy) {
-		return (type) -> MergedAnnotations.from(type, searchStrategy).isPresent(annotationType);
+		return new AnnotationMethodValidationExcludeFilter(annotationType, searchStrategy);
 	}
 
 }

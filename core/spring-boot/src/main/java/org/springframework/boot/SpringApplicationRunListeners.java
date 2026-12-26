@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot;
@@ -63,11 +64,15 @@ class SpringApplicationRunListeners {
 	}
 
 	void started(ConfigurableApplicationContext context, Duration timeTaken) {
-		doWithListeners("spring.boot.application.started", (listener) -> listener.started(context, timeTaken));
+		if (context.isRunning()) {
+			doWithListeners("spring.boot.application.started", (listener) -> listener.started(context, timeTaken));
+		}
 	}
 
 	void ready(ConfigurableApplicationContext context, Duration timeTaken) {
-		doWithListeners("spring.boot.application.ready", (listener) -> listener.ready(context, timeTaken));
+		if (context.isRunning()) {
+			doWithListeners("spring.boot.application.ready", (listener) -> listener.ready(context, timeTaken));
+		}
 	}
 
 	void failed(@Nullable ConfigurableApplicationContext context, Throwable exception) {

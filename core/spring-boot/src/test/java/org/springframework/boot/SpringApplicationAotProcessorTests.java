@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot;
@@ -34,7 +35,7 @@ class SpringApplicationAotProcessorTests {
 
 	@Test
 	void processApplicationInvokesMainMethod(@TempDir Path directory) {
-		String[] arguments = new String[] { "1", "2" };
+		String[] arguments = { "1", "2" };
 		SpringApplicationAotProcessor processor = new SpringApplicationAotProcessor(PublicMainMethod.class,
 				settings(directory), arguments);
 		processor.process();
@@ -53,9 +54,9 @@ class SpringApplicationAotProcessorTests {
 
 	@Test
 	void invokeMainParsesArgumentsAndInvokesMainMethod(@TempDir Path directory) throws Exception {
-		String[] mainArguments = new String[] { PublicMainMethod.class.getName(),
-				directory.resolve("source").toString(), directory.resolve("resource").toString(),
-				directory.resolve("class").toString(), "com.example", "example", "1", "2" };
+		String[] mainArguments = { PublicMainMethod.class.getName(), directory.resolve("source").toString(),
+				directory.resolve("resource").toString(), directory.resolve("class").toString(), "com.example",
+				"example", "1", "2" };
 		SpringApplicationAotProcessor.main(mainArguments);
 		assertThat(ApplicationInvoker.argsHolder).containsExactly("1", "2");
 		assertThat(ApplicationInvoker.postRunInvoked).isFalse();
@@ -63,9 +64,9 @@ class SpringApplicationAotProcessorTests {
 
 	@Test
 	void invokeMainParsesArgumentsAndInvokesPackagePrivateMainMethod(@TempDir Path directory) throws Exception {
-		String[] mainArguments = new String[] { PackagePrivateMainMethod.class.getName(),
-				directory.resolve("source").toString(), directory.resolve("resource").toString(),
-				directory.resolve("class").toString(), "com.example", "example", "1", "2" };
+		String[] mainArguments = { PackagePrivateMainMethod.class.getName(), directory.resolve("source").toString(),
+				directory.resolve("resource").toString(), directory.resolve("class").toString(), "com.example",
+				"example", "1", "2" };
 		SpringApplicationAotProcessor.main(mainArguments);
 		assertThat(ApplicationInvoker.argsHolder).containsExactly("1", "2");
 		assertThat(ApplicationInvoker.postRunInvoked).isFalse();
@@ -73,7 +74,7 @@ class SpringApplicationAotProcessorTests {
 
 	@Test
 	void invokeMainParsesArgumentsAndInvokesParameterLessMainMethod(@TempDir Path directory) throws Exception {
-		String[] mainArguments = new String[] { PublicParameterlessMainMethod.class.getName(),
+		String[] mainArguments = { PublicParameterlessMainMethod.class.getName(),
 				directory.resolve("source").toString(), directory.resolve("resource").toString(),
 				directory.resolve("class").toString(), "com.example", "example", "1", "2" };
 		SpringApplicationAotProcessor.main(mainArguments);
@@ -83,7 +84,7 @@ class SpringApplicationAotProcessorTests {
 
 	@Test
 	void invokeMainParsesArgumentsAndInvokesPackagePrivateRunMethod(@TempDir Path directory) throws Exception {
-		String[] mainArguments = new String[] { PackagePrivateParameterlessMainMethod.class.getName(),
+		String[] mainArguments = { PackagePrivateParameterlessMainMethod.class.getName(),
 				directory.resolve("source").toString(), directory.resolve("resource").toString(),
 				directory.resolve("class").toString(), "com.example", "example", "1", "2" };
 		SpringApplicationAotProcessor.main(mainArguments);
@@ -93,9 +94,9 @@ class SpringApplicationAotProcessorTests {
 
 	@Test
 	void invokeMainParsesArgumentsAndInvokesRunMethodWithoutGroupId(@TempDir Path directory) throws Exception {
-		String[] mainArguments = new String[] { PublicMainMethod.class.getName(),
-				directory.resolve("source").toString(), directory.resolve("resource").toString(),
-				directory.resolve("class").toString(), "", "example", "1", "2" };
+		String[] mainArguments = { PublicMainMethod.class.getName(), directory.resolve("source").toString(),
+				directory.resolve("resource").toString(), directory.resolve("class").toString(), "", "example", "1",
+				"2" };
 		SpringApplicationAotProcessor.main(mainArguments);
 		assertThat(ApplicationInvoker.argsHolder).containsExactly("1", "2");
 		assertThat(ApplicationInvoker.postRunInvoked).isFalse();

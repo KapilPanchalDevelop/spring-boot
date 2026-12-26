@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.docker.compose;
@@ -35,7 +36,7 @@ class SqlServerJdbcDockerComposeConnectionDetailsFactoryConnectionDetailsTests {
 		ConnectionPorts connectionPorts = mock(ConnectionPorts.class);
 		given(this.service.ports()).willReturn(connectionPorts);
 		given(this.service.host()).willReturn("localhost");
-		given(connectionPorts.get(1433)).willReturn(30001);
+		given(connectionPorts.getTcp(1433)).willReturn(30001);
 	}
 
 	@Test

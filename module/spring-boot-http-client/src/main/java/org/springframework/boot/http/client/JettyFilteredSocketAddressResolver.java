@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.client;
@@ -12,7 +13,7 @@ import org.eclipse.jetty.util.Promise;
 import org.eclipse.jetty.util.SocketAddressResolver;
 
 /**
- * Jetty {@link SocketAddressResolver} that filters using a {@link InetAddressFilter}.
+ * Jetty {@link SocketAddressResolver} that filters using an {@link InetAddressFilter}.
  *
  * @author Phillip Webb
  */

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.optional;
@@ -76,7 +77,19 @@ class OptionalDependenciesPluginIntegrationTests {
 			out.println("    id 'java'");
 			out.println("}");
 			out.println("repositories {");
-			out.println("    mavenCentral()");
+			String mavenCentralMirrorUrl = System.getenv("MAVEN_CENTRAL_MIRROR_URL");
+			if (mavenCentralMirrorUrl != null) {
+				out.println("    maven {");
+				out.println("        url = \"" + mavenCentralMirrorUrl + "\"");
+				out.println("        credentials {");
+				out.println("            username = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_USERNAME") + "\"");
+				out.println("            password = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_PASSWORD") + "\"");
+				out.println("        }");
+				out.println("    }");
+			}
+			else {
+				out.println("    mavenCentral()");
+			}
 			out.println("}");
 			out.println("dependencies {");
 			out.println("    optional 'org.springframework:spring-jcl:5.1.2.RELEASE'");

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.health.actuate.endpoint;
@@ -113,11 +114,14 @@ abstract class HealthEndpointSupport<H, D> {
 	private @Nullable Contributor<H, D> getContributor(String[] path, int pathOffset) {
 		Contributor<H, D> contributor = this.rootContributor;
 		while (pathOffset < path.length) {
-			Assert.state(contributor != null, "'contributor' must not be null");
 			if (!contributor.isComposite()) {
 				return null;
 			}
-			contributor = contributor.getChild(path[pathOffset]);
+			Contributor<H, D> child = contributor.getChild(path[pathOffset]);
+			if (child == null) {
+				return null;
+			}
+			contributor = child;
 			pathOffset++;
 		}
 		return contributor;

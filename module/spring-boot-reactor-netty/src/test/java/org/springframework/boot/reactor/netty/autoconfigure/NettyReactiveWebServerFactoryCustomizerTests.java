@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.reactor.netty.autoconfigure;
@@ -27,7 +28,6 @@ import org.springframework.util.unit.DataSize;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -59,62 +59,6 @@ class NettyReactiveWebServerFactoryCustomizerTests {
 		ConfigurationPropertySources.attach(this.environment);
 		this.customizer = new NettyReactiveWebServerFactoryCustomizer(this.environment, this.serverProperties,
 				this.nettyProperties);
-	}
-
-	@Test
-	void deduceUseForwardHeaders() {
-		this.environment.setProperty("DYNO", "-");
-		NettyReactiveWebServerFactory factory = mock(NettyReactiveWebServerFactory.class);
-		this.customizer.customize(factory);
-		then(factory).should().setUseForwardHeaders(true);
-	}
-
-	@Test
-	void defaultUseForwardHeaders() {
-		NettyReactiveWebServerFactory factory = mock(NettyReactiveWebServerFactory.class);
-		this.customizer.customize(factory);
-		then(factory).should(never()).setUseForwardHeaders(anyBoolean());
-		then(factory).should(never()).setUseRfcForwardHeader(anyBoolean());
-	}
-
-	@Test
-	void forwardHeadersWhenStrategyIsNativeShouldConfigureValve() {
-		this.serverProperties.setForwardHeadersStrategy(ServerProperties.ForwardHeadersStrategy.NATIVE);
-		NettyReactiveWebServerFactory factory = mock(NettyReactiveWebServerFactory.class);
-		this.customizer.customize(factory);
-		then(factory).should().setUseForwardHeaders(true);
-	}
-
-	@Test
-	void forwardHeadersWhenStrategyIsNoneShouldNotConfigureValve() {
-		this.environment.setProperty("DYNO", "-");
-		this.serverProperties.setForwardHeadersStrategy(ServerProperties.ForwardHeadersStrategy.NONE);
-		NettyReactiveWebServerFactory factory = mock(NettyReactiveWebServerFactory.class);
-		this.customizer.customize(factory);
-		then(factory).should(never()).setUseForwardHeaders(anyBoolean());
-		then(factory).should(never()).setUseRfcForwardHeader(anyBoolean());
-	}
-
-	@Test
-	void forwardedHeadersFormatXForwardedConfiguresUseForwardHeaders() {
-		this.environment.setProperty("DYNO", "-");
-		this.nettyProperties.getForwardedHeaders()
-			.setHeaderFormat(NettyServerProperties.Forwardedheaders.HeaderFormat.X_FORWARDED);
-		NettyReactiveWebServerFactory factory = mock(NettyReactiveWebServerFactory.class);
-		this.customizer.customize(factory);
-		then(factory).should().setUseForwardHeaders(true);
-		then(factory).should(never()).setUseRfcForwardHeader(anyBoolean());
-	}
-
-	@Test
-	void forwardedHeadersFormatStandardConfiguresUseRfcForwardHeader() {
-		this.environment.setProperty("DYNO", "-");
-		this.nettyProperties.getForwardedHeaders()
-			.setHeaderFormat(NettyServerProperties.Forwardedheaders.HeaderFormat.STANDARD);
-		NettyReactiveWebServerFactory factory = mock(NettyReactiveWebServerFactory.class);
-		this.customizer.customize(factory);
-		then(factory).should().setUseRfcForwardHeader(true);
-		then(factory).should(never()).setUseForwardHeaders(anyBoolean());
 	}
 
 	@Test

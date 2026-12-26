@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 plugins {
@@ -13,7 +14,38 @@ plugins {
 repositories {
 	mavenLocal()
 	mavenCentral()
-	spring.mavenRepositoriesFor("${springFrameworkVersion}")
+	if (System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_URL?.length() > 0) {
+		maven {
+			name = "spring-release-train"
+			url = System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_URL
+			credentials {
+				username = System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_USERNAME
+				password = System.env.RELEASE_TRAIN_MAVEN_REPOSITORY_PASSWORD
+			}
+		}
+	}
+	if (System.env.COMMERCIAL_RELEASE_REPO_URL?.length() > 0) {
+		maven {
+			name = "spring-commercial-release"
+			url = System.env.COMMERCIAL_RELEASE_REPO_URL
+			allowInsecureProtocol = (System.env.ALLOW_INSECURE_COMMERCIAL_REPO ?: false)
+			credentials {
+				username = System.env.COMMERCIAL_REPO_USERNAME
+				password = System.env.COMMERCIAL_REPO_PASSWORD
+			}
+		}
+	}
+	if (System.env.COMMERCIAL_SNAPSHOT_REPO_URL?.length() > 0) {
+		maven {
+			name = "spring-commercial-snapshot"
+			url = System.env.COMMERCIAL_SNAPSHOT_REPO_URL
+			allowInsecureProtocol = (System.env.ALLOW_INSECURE_COMMERCIAL_REPO ?: false)
+			credentials {
+				username = System.env.COMMERCIAL_REPO_USERNAME
+				password = System.env.COMMERCIAL_REPO_PASSWORD
+			}
+		}
+	}
 	gradlePluginPortal()
 	maven { url = "https://repo.spring.io/snapshot" }
 }
@@ -113,6 +145,10 @@ gradlePlugin {
 			id = "org.springframework.boot.configuration-properties"
 			implementationClass = "org.springframework.boot.build.context.properties.ConfigurationPropertiesPlugin"
 		}
+		consumbleMavenPublicationPlugin {
+			id = "org.springframework.boot.maven.consumable-publication"
+			implementationClass = "org.springframework.boot.build.maven.repository.ConsumableMavenPublicationPlugin"
+		}
 		conventionsPlugin {
 			id = "org.springframework.boot.conventions"
 			implementationClass = "org.springframework.boot.build.ConventionsPlugin"
@@ -130,12 +166,12 @@ gradlePlugin {
 			implementationClass = "org.springframework.boot.build.test.IntegrationTestPlugin"
 		}
 		mavenPluginPlugin {
-			id = "org.springframework.boot.maven-plugin"
-			implementationClass = "org.springframework.boot.build.mavenplugin.MavenPluginPlugin"
+			id = "org.springframework.boot.maven.plugin"
+			implementationClass = "org.springframework.boot.build.maven.plugin.MavenPluginPlugin"
 		}
-		mavenRepositoryPlugin {
-			id = "org.springframework.boot.maven-repository"
-			implementationClass = "org.springframework.boot.build.MavenRepositoryPlugin"
+		offlineMavenRepositoryPlugin {
+			id = "org.springframework.boot.maven.offline-repository"
+			implementationClass = "org.springframework.boot.build.maven.repository.OfflineMavenRepositoryPlugin"
 		}
 		optionalDependenciesPlugin {
 			id = "org.springframework.boot.optional-dependencies"
@@ -169,6 +205,7 @@ test {
 }
 
 eclipse {
+	synchronizationTasks tasks.named("eclipseJdt")
 	jdt {
 		file {
 			withProperties {

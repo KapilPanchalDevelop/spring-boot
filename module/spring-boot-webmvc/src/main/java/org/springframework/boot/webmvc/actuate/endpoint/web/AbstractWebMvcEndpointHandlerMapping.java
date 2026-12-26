@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.webmvc.actuate.endpoint.web;
@@ -8,10 +9,8 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -37,6 +36,7 @@ import org.springframework.boot.actuate.endpoint.web.EndpointMediaTypes;
 import org.springframework.boot.actuate.endpoint.web.ExposableWebEndpoint;
 import org.springframework.boot.actuate.endpoint.web.WebEndpointResponse;
 import org.springframework.boot.actuate.endpoint.web.WebOperation;
+import org.springframework.boot.actuate.endpoint.web.WebOperationInvocationArguments;
 import org.springframework.boot.actuate.endpoint.web.WebOperationRequestPredicate;
 import org.springframework.boot.actuate.endpoint.web.WebServerNamespace;
 import org.springframework.boot.webmvc.actuate.endpoint.web.AbstractWebMvcEndpointHandlerMapping.AbstractWebMvcEndpointHandlerMappingRuntimeHints;
@@ -47,6 +47,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.ResponseEntity.BodyBuilder;
+import org.springframework.http.server.PathContainer;
+import org.springframework.http.server.PathContainer.Element;
+import org.springframework.http.server.PathContainer.PathSegment;
 import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.Assert;
@@ -365,29 +368,29 @@ public abstract class AbstractWebMvcEndpointHandlerMapping extends RequestMappin
 		}
 
 		private Map<String, Object> getArguments(HttpServletRequest request, @Nullable Map<String, String> body) {
-			Map<String, Object> arguments = new LinkedHashMap<>(getTemplateVariables(request));
-			String matchAllRemainingPathSegmentsVariable = this.operation.getRequestPredicate()
-				.getMatchAllRemainingPathSegmentsVariable();
-			if (matchAllRemainingPathSegmentsVariable != null) {
-				arguments.put(matchAllRemainingPathSegmentsVariable, getRemainingPathSegments(request));
-			}
-			if (body != null && HttpMethod.POST.name().equals(request.getMethod())) {
-				arguments.putAll(body);
-			}
-			request.getParameterMap()
-				.forEach((name, values) -> arguments.put(name,
-						(values.length != 1) ? Arrays.asList(values) : values[0]));
-			return arguments;
+			return WebOperationInvocationArguments.get(this.operation, (invocationArguments) -> {
+				invocationArguments.queryParameters(request.getParameterMap());
+				invocationArguments.pathParameters(getTemplateVariables(request));
+				if (HttpMethod.POST.name().equals(request.getMethod())) {
+					invocationArguments.body(body);
+				}
+				invocationArguments.remainPathSegments((variable) -> getRemainingPathSegments(request));
+			});
 		}
 
-		private Object getRemainingPathSegments(HttpServletRequest request) {
+		private String[] getRemainingPathSegments(HttpServletRequest request) {
 			PathPattern pathPattern = getPathPattern(request);
 			if (pathPattern.hasPatternSyntax()) {
-				String remainingSegments = pathPattern
-					.extractPathWithinPattern(
-							ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication())
-					.value();
-				return tokenizePathSegments(remainingSegments);
+				List<String> segments = new ArrayList<>();
+				PathContainer container = pathPattern.extractPathWithinPattern(
+						ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication());
+				for (Element element : container.elements()) {
+					if (element instanceof PathSegment pathSegment
+							&& StringUtils.hasLength(pathSegment.valueToMatch())) {
+						segments.add(pathSegment.valueToMatch());
+					}
+				}
+				return segments.toArray(new String[0]);
 			}
 			return tokenizePathSegments(pathPattern.toString());
 		}

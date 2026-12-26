@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.docs.web.security.saml2.relyingparty
@@ -20,10 +21,10 @@ open class MySamlRelyingPartyConfiguration {
 			authorizeHttpRequests {
 				authorize(anyRequest, authenticated)
 			}
-			saml2Login {  }
+			saml2Login { }
 			saml2Logout {
-				logoutRequest { logoutUrl =  "/SLOService.saml2" }
-				logoutResponse { logoutUrl =  "/SLOService.saml2" }
+				logoutRequest { logoutUrl = "/SLOService.saml2" }
+				logoutResponse { logoutUrl = "/SLOService.saml2" }
 			}
 		}
 		return http.build()

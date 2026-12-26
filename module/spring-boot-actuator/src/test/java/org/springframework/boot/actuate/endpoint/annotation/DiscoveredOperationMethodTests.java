@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.endpoint.annotation;
@@ -38,7 +39,7 @@ class DiscoveredOperationMethodTests {
 	void getProducesMediaTypesShouldReturnMediaTypes() {
 		Method method = getMethod();
 		AnnotationAttributes annotationAttributes = new AnnotationAttributes();
-		String[] produces = new String[] { "application/json" };
+		String[] produces = { "application/json" };
 		annotationAttributes.put("produces", produces);
 		annotationAttributes.put("producesFrom", Producible.class);
 		DiscoveredOperationMethod discovered = new DiscoveredOperationMethod(method, OperationType.READ,

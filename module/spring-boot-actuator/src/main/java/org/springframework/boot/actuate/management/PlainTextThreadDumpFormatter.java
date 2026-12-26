@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.management;
@@ -68,7 +69,7 @@ class PlainTextThreadDumpFormatter {
 		writer.printf("\tat %s%n", element.toString());
 		LockInfo lockInfo = info.getLockInfo();
 		if (firstElement && lockInfo != null) {
-			if (element.getClassName().equals(Object.class.getName()) && element.getMethodName().equals("wait")) {
+			if (isObjectWait(element)) {
 				writer.printf("\t- waiting on %s%n", format(lockInfo));
 			}
 			else {
@@ -83,6 +84,11 @@ class PlainTextThreadDumpFormatter {
 			}
 		}
 		writeMonitors(writer, lockedMonitors);
+	}
+
+	private boolean isObjectWait(StackTraceElement element) {
+		return element.getClassName().equals(Object.class.getName())
+				&& (element.getMethodName().equals("wait") || element.getMethodName().equals("wait0"));
 	}
 
 	private String format(LockInfo lockInfo) {

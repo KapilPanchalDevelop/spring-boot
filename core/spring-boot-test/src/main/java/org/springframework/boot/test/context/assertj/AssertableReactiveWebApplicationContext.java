@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.test.context.assertj;
@@ -31,7 +32,7 @@ public interface AssertableReactiveWebApplicationContext extends
 	 * @param contextSupplier a supplier that will either return a fully configured
 	 * {@link ConfigurableReactiveWebApplicationContext} or throw an exception if the
 	 * context fails to start.
-	 * @return a {@link AssertableReactiveWebApplicationContext} instance
+	 * @return an {@link AssertableReactiveWebApplicationContext} instance
 	 */
 	static AssertableReactiveWebApplicationContext get(
 			Supplier<? extends ConfigurableReactiveWebApplicationContext> contextSupplier) {
@@ -47,7 +48,7 @@ public interface AssertableReactiveWebApplicationContext extends
 	 * context fails to start.
 	 * @param additionalContextInterfaces and additional context interfaces to add to the
 	 * proxy
-	 * @return a {@link AssertableReactiveWebApplicationContext} instance
+	 * @return an {@link AssertableReactiveWebApplicationContext} instance
 	 * @since 3.4.0
 	 */
 	static AssertableReactiveWebApplicationContext get(

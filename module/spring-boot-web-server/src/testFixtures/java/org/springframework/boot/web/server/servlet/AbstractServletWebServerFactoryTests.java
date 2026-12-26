@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server.servlet;
@@ -8,6 +9,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.MalformedURLException;
@@ -124,6 +126,8 @@ import org.springframework.boot.testsupport.web.servlet.ExampleServlet;
 import org.springframework.boot.web.error.ErrorPage;
 import org.springframework.boot.web.server.Compression;
 import org.springframework.boot.web.server.Cookie.SameSite;
+import org.springframework.boot.web.server.ForwardedRequestHeaders;
+import org.springframework.boot.web.server.ForwardedRequestHeaders.Naming;
 import org.springframework.boot.web.server.GracefulShutdownResult;
 import org.springframework.boot.web.server.Http2;
 import org.springframework.boot.web.server.MimeMappings;
@@ -1020,7 +1024,7 @@ public abstract class AbstractServletWebServerFactoryTests {
 
 	@Test
 	void noCompressionForMimeType() throws Exception {
-		String[] mimeTypes = new String[] { "text/html", "text/xml", "text/css" };
+		String[] mimeTypes = { "text/html", "text/xml", "text/css" };
 		assertThat(doTestCompression(10000, mimeTypes, null)).isFalse();
 	}
 
@@ -1305,6 +1309,30 @@ public abstract class AbstractServletWebServerFactoryTests {
 	}
 
 	@Test
+	void givenARestartedServerWhenARequestRemainsInFlightThenShutDownGracefullyDoesNotInvokeCallbackUntilTheRequestCompletes()
+			throws Exception {
+		ConfigurableServletWebServerFactory factory = getFactory();
+		factory.setShutdown(Shutdown.GRACEFUL);
+		BlockingServlet blockingServlet = new BlockingServlet();
+		this.webServer = factory.getWebServer((context) -> {
+			Dynamic registration = context.addServlet("blockingServlet", blockingServlet);
+			registration.addMapping("/blocking");
+		});
+		this.webServer.start();
+		this.webServer.stop();
+		this.webServer.start();
+		int port = this.webServer.getPort();
+		Future<Object> request = initiateGetRequest(port, "/blocking");
+		blockingServlet.awaitQueue();
+		AtomicReference<GracefulShutdownResult> result = new AtomicReference<>();
+		this.webServer.shutDownGracefully(result::set);
+		blockingServlet.admitOne();
+		assertThat(request.get()).isInstanceOf(HttpResponse.class);
+		assertThat(Awaitility.await().atMost(Duration.ofSeconds(30)).until(result::get, Objects::nonNull))
+			.isEqualTo(GracefulShutdownResult.IDLE);
+	}
+
+	@Test
 	void whenAnAsyncRequestRemainsInFlightThenShutDownGracefullyDoesNotInvokeCallbackUntilRequestCompletes()
 			throws Exception {
 		ConfigurableServletWebServerFactory factory = getFactory();
@@ -1447,6 +1475,65 @@ public abstract class AbstractServletWebServerFactoryTests {
 		assertThat(new HashSet<>(
 				Arrays.asList(servlet.contextClassLoader, filter.contextClassLoader, listener.contextClassLoader)))
 			.hasSize(1);
+	}
+
+	@Test
+	void forwardedRequestHeadersWhenXForwardedNamingAndAndActualHeaderXForwarded() throws Exception {
+		ForwardedRequestHeaders forwardedRequestHeaders = new ForwardedRequestHeaders(Naming.X_FORWARDED, false);
+		assertThat(getForwardedHeaderEchoResponse(forwardedRequestHeaders, "X-Forwarded-Proto", "https"))
+			.isEqualTo("https");
+	}
+
+	@Test
+	void forwardedRequestHeadersWhenXForwardedNamingAndAndActualHeaderRfc() throws Exception {
+		ForwardedRequestHeaders forwardedRequestHeaders = new ForwardedRequestHeaders(Naming.X_FORWARDED, false);
+		assertThat(getForwardedHeaderEchoResponse(forwardedRequestHeaders, "Forwarded", "proto=https"))
+			.isEqualTo("http");
+	}
+
+	@Test
+	protected void forwardedRequestHeadersWhenRfcForwardedNamingAndActualHeaderIsRfc() throws Exception {
+		ForwardedRequestHeaders forwardedRequestHeaders = new ForwardedRequestHeaders(Naming.RFC_7239, false);
+		assertThat(getForwardedHeaderEchoResponse(forwardedRequestHeaders, "Forwarded", "proto=https"))
+			.isEqualTo("https");
+	}
+
+	@Test
+	protected void forwardedRequestHeadersWhenRfcForwardedNamingAndActualHeaderIsXForwarded() throws Exception {
+		ForwardedRequestHeaders forwardedRequestHeaders = new ForwardedRequestHeaders(Naming.RFC_7239, false);
+		assertThat(getForwardedHeaderEchoResponse(forwardedRequestHeaders, "X-Forwarded-Proto", "https"))
+			.isEqualTo("http");
+	}
+
+	@Test // Currenly only Reactor Netty supports prefix forwarded header
+	void forwardedRequestHeadersWhenUsePrefixThrowsException() {
+		assertThatIllegalStateException()
+			.isThrownBy(() -> getForwardedHeaderEchoResponse(new ForwardedRequestHeaders(Naming.X_FORWARDED, true),
+					"X-Forwarded-Proto:https", null))
+			.withMessageContaining("does not support")
+			.withMessageContaining("'prefix' forwarded header");
+	}
+
+	protected final String getForwardedHeaderEchoResponse(@Nullable ForwardedRequestHeaders forwardedRequestHeaders,
+			String headerName, String headerValue) throws IOException, URISyntaxException {
+		ConfigurableServletWebServerFactory factory = getFactory();
+		factory.setForwardedRequestHeaders(forwardedRequestHeaders);
+		return getForwardedHeaderEchoResponse(factory, headerName, headerValue);
+	}
+
+	protected final String getForwardedHeaderEchoResponse(ConfigurableServletWebServerFactory factory,
+			String headerName, String headerValue) throws IOException, URISyntaxException {
+		factory.addInitializers(new ServletRegistrationBean<>(new ForwardedHeaderEchoServlet(), "/"));
+		this.webServer = factory.getWebServer();
+		this.webServer.start();
+		ClientHttpResponse response = getClientResponse(getLocalUrl("/"), headerName + ":" + headerValue);
+		try {
+			byte[] body = StreamUtils.copyToByteArray(response.getBody());
+			return new String(body, StandardCharsets.UTF_8);
+		}
+		finally {
+			response.close();
+		}
 	}
 
 	protected Future<Object> initiateGetRequest(int port, String path) {
@@ -1902,6 +1989,19 @@ public abstract class AbstractServletWebServerFactoryTests {
 				resp.addCookie(new Cookie("relaxed", "test"));
 				resp.addCookie(new Cookie("empty", "test"));
 				resp.addCookie(new Cookie("controlled", "test"));
+			}
+		}
+
+	}
+
+	static final class ForwardedHeaderEchoServlet extends HttpServlet {
+
+		@Override
+		protected void doGet(HttpServletRequest request, HttpServletResponse response)
+				throws ServletException, IOException {
+			String scheme = request.getScheme();
+			try (OutputStream outputStream = response.getOutputStream()) {
+				outputStream.write(scheme.getBytes(StandardCharsets.UTF_8));
 			}
 		}
 

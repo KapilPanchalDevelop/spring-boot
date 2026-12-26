@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.convert;
@@ -19,7 +20,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 /**
- * Abstract base class for converting from a type to a {@link java.lang.Enum}.
+ * Abstract base class for converting from a type to an {@link java.lang.Enum}.
  *
  * @param <T> the source type
  * @author Phillip Webb

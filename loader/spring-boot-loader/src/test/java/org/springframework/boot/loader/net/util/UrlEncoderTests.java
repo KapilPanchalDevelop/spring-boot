@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.loader.net.util;
@@ -21,8 +22,18 @@ class UrlEncoderTests {
 	}
 
 	@Test
+	void encodeWhenHasSingleByteEncodedCharacters() {
+		assertThat(UrlEncoder.encode("a b/c#d%e?f.txt")).isEqualTo("a%20b/c%23d%25e%3ff.txt");
+	}
+
+	@Test
 	void encodeWhenHasDoubleByteEncodedCharacters() {
 		assertThat(UrlEncoder.encode("\u00e1/b/C.class")).isEqualTo("%c3%a1/b/C.class");
+	}
+
+	@Test
+	void encodeWhenHasTrippleByteEncodedCharacters() {
+		assertThat(UrlEncoder.encode("\u6841/b/C.class")).isEqualTo("%e6%a1%81/b/C.class");
 	}
 
 	@Test

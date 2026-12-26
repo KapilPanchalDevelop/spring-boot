@@ -1,12 +1,11 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.micrometer.metrics.export.prometheus;
 
 import java.time.Duration;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 
 import io.prometheus.metrics.exporter.pushgateway.PushGateway;
@@ -144,11 +143,7 @@ public class PrometheusPushGatewayManager {
 			setPoolSize(1);
 			setDaemon(true);
 			setThreadGroupName("prometheus-push-gateway");
-		}
-
-		@Override
-		public ScheduledExecutorService getScheduledExecutor() throws IllegalStateException {
-			return Executors.newSingleThreadScheduledExecutor(this);
+			initialize();
 		}
 
 	}

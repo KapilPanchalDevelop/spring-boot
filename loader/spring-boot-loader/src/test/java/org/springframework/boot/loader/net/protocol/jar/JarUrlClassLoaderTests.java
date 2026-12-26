@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.loader.net.protocol.jar;
@@ -13,6 +14,8 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.Collections;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -98,6 +101,50 @@ class JarUrlClassLoaderTests {
 			assertThat(resource).hasToString(url + "3.dat");
 			try (InputStream input = resource.openConnection().getInputStream()) {
 				assertThat(input.read()).isEqualTo(3);
+			}
+		}
+	}
+
+	@Test
+	void resolveRootPathFromNested() throws Exception {
+		File jarFile = new File(this.tempDir, "test.jar");
+		TestJar.create(jarFile);
+		URL url = JarUrl.create(jarFile, "nested.jar");
+		try (JarUrlClassLoader loader = new TestJarUrlClassLoader(url)) {
+			assertThat(loader.findResource("")).hasToString(url.toString());
+		}
+	}
+
+	@Test
+	void resolveRootResourcesFromNested() throws Exception {
+		File jarFile = new File(this.tempDir, "test.jar");
+		TestJar.create(jarFile);
+		URL nestedUrl = JarUrl.create(jarFile, "nested.jar");
+		URL anotherNestedUrl = JarUrl.create(jarFile, "another-nested.jar");
+		try (JarUrlClassLoader loader = new TestJarUrlClassLoader(nestedUrl, anotherNestedUrl)) {
+			assertThat(Collections.list(loader.findResources(""))).map(URL::toString)
+				.containsExactly(nestedUrl.toString(), anotherNestedUrl.toString());
+		}
+	}
+
+	@Test
+	void resolveFromNestedWhenNameNeedsEncoding() throws Exception {
+		ByteArrayOutputStream nestedJarData = new ByteArrayOutputStream();
+		try (JarOutputStream jarOutputStream = new JarOutputStream(nestedJarData)) {
+			jarOutputStream.putNextEntry(new JarEntry("dir with space/a#b.txt"));
+			jarOutputStream.write(42);
+			jarOutputStream.closeEntry();
+		}
+		File jarFile = new File(this.tempDir, "test.jar");
+		try (JarOutputStream jarOutputStream = new JarOutputStream(new FileOutputStream(jarFile))) {
+			writeStoredEntry(jarOutputStream, "nested.jar", nestedJarData.toByteArray());
+		}
+		URL url = JarUrl.create(jarFile, "nested.jar");
+		try (JarUrlClassLoader loader = new TestJarUrlClassLoader(url)) {
+			URL resource = loader.getResource("dir with space/a#b.txt");
+			assertThat(resource).isNotNull();
+			try (InputStream input = resource.openConnection().getInputStream()) {
+				assertThat(input.read()).isEqualTo(42);
 			}
 		}
 	}
@@ -209,6 +256,43 @@ class JarUrlClassLoaderTests {
 	}
 
 	@Test
+	void clearCacheWhileLoadingClassFromNestedDoesNotFailLoading() throws Throwable {
+		byte[] nestedAppJarData = Files.readAllBytes(new File("src/test/resources/jars/app.jar").toPath());
+		URL[] urls = new URL[100];
+		for (int i = 0; i < urls.length; i++) {
+			urls[i] = JarUrl.create(createJarWithNestedAppJar("test" + i + ".jar", nestedAppJarData), "app.jar");
+		}
+		try (JarUrlClassLoader loader = new TestJarUrlClassLoader(urls)) {
+			AtomicBoolean finished = new AtomicBoolean();
+			AtomicReference<Throwable> failure = new AtomicReference<>();
+			Thread thread = new Thread(() -> {
+				while (!finished.get()) {
+					loadMissingClass(loader);
+				}
+			});
+			thread.setUncaughtExceptionHandler((t, ex) -> failure.set(ex));
+			thread.start();
+			for (int i = 0; i < 100; i++) {
+				loader.clearCache();
+			}
+			finished.set(true);
+			thread.join();
+			Throwable throwable = failure.get();
+			if (throwable != null) {
+				throw throwable;
+			}
+		}
+	}
+
+	private void loadMissingClass(JarUrlClassLoader loader) {
+		try {
+			loader.loadClass("Missing");
+		}
+		catch (ClassNotFoundException ex) {
+		}
+	}
+
+	@Test
 	void loadClassFromNestedWhenJarHasNoDirectoryEntriesDefinesPackageFromManifest() throws Exception {
 		Manifest manifest = new Manifest();
 		manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
@@ -237,7 +321,11 @@ class JarUrlClassLoaderTests {
 	}
 
 	private File createJarWithNestedAppJar(byte[] nestedAppJarData) throws Exception {
-		File jarFile = new File(this.tempDir, "test.jar");
+		return createJarWithNestedAppJar("test.jar", nestedAppJarData);
+	}
+
+	private File createJarWithNestedAppJar(String name, byte[] nestedAppJarData) throws Exception {
+		File jarFile = new File(this.tempDir, name);
 		FileOutputStream fileOutputStream = new FileOutputStream(jarFile);
 		try (JarOutputStream jarOutputStream = new JarOutputStream(fileOutputStream)) {
 			JarEntry nestedEntry = new JarEntry("app.jar");

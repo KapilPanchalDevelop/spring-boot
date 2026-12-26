@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.rabbitmq.autoconfigure;
@@ -11,6 +12,8 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 import com.rabbitmq.client.Address;
@@ -935,6 +938,26 @@ class RabbitAutoConfigurationTests {
 			.run((context) -> {
 				com.rabbitmq.client.ConnectionFactory rabbitConnectionFactory = getTargetConnectionFactory(context);
 				assertThat(rabbitConnectionFactory.isSSL()).isTrue();
+			});
+	}
+
+	@Test
+	void enableSslWithBundleAppliesSslOptions() {
+		this.contextRunner.withUserConfiguration(TestConfiguration.class)
+			.withPropertyValues("spring.rabbitmq.ssl.bundle=test-bundle",
+					"spring.ssl.bundle.jks.test-bundle.keystore.location=classpath:org/springframework/boot/rabbitmq/autoconfigure/test.jks",
+					"spring.ssl.bundle.jks.test-bundle.keystore.password=secret",
+					"spring.ssl.bundle.jks.test-bundle.options.ciphers=TLS_AES_128_GCM_SHA256",
+					"spring.ssl.bundle.jks.test-bundle.options.enabled-protocols=TLSv1.3")
+			.run((context) -> {
+				com.rabbitmq.client.ConnectionFactory rabbitConnectionFactory = getTargetConnectionFactory(context);
+				SSLSocket socket = mock(SSLSocket.class);
+				SSLParameters socketParameters = new SSLParameters();
+				given(socket.getSSLParameters()).willReturn(socketParameters);
+				rabbitConnectionFactory.getSocketConfigurator().configure(socket);
+				assertThat(socketParameters.getCipherSuites()).containsExactly("TLS_AES_128_GCM_SHA256");
+				assertThat(socketParameters.getProtocols()).containsExactly("TLSv1.3");
+				assertThat(socketParameters.getEndpointIdentificationAlgorithm()).isEqualTo("HTTPS");
 			});
 	}
 

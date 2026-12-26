@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.webclient.autoconfigure.service;
@@ -122,7 +123,7 @@ class ReactiveHttpServiceClientAutoConfigurationTests {
 
 	@Test
 	void whenHasUserDefinedHttpConnectorBuilder() {
-		this.contextRunner.withPropertyValues("spring.http.reactiveclient.service.base-url=https://example.com")
+		this.contextRunner.withPropertyValues("spring.http.serviceclient.one.base-url=https://example.com")
 			.withUserConfiguration(HttpClientConfiguration.class, HttpConnectorBuilderConfiguration.class)
 			.run((context) -> {
 				TestClientOne clientOne = context.getBean(TestClientOne.class);

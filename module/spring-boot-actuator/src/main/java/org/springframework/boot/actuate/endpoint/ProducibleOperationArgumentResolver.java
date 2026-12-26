@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.endpoint;
@@ -85,7 +86,7 @@ public class ProducibleOperationArgumentResolver implements OperationArgumentRes
 		List<Enum<? extends Producible<?>>> values = Arrays.asList(type.getEnumConstants());
 		Collections.reverse(values);
 		Assert.state(values.stream().filter(this::isDefault).count() <= 1,
-				"Multiple default values declared in " + type.getName());
+				() -> "Multiple default values declared in " + type.getName());
 		return values;
 	}
 

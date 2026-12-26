@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.ldap.autoconfigure.embedded;
@@ -8,6 +9,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,6 +52,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
  * Tests for {@link EmbeddedLdapAutoConfiguration}
  *
  * @author Eddú Meléndez
+ * @author Wan bin yu
  */
 class EmbeddedLdapAutoConfigurationTests {
 
@@ -66,6 +69,36 @@ class EmbeddedLdapAutoConfigurationTests {
 				assertThat(server.getListenPort()).isEqualTo(1234);
 				InMemoryListenerConfig config = server.getConfig().getListenerConfigs().get(0);
 				assertThat(config.getListenerName()).isEqualTo("LDAP");
+				assertThat(server.getListenAddress()).isNull();
+			});
+	}
+
+	@Test
+	@WithSchemaLdifResource
+	void listensOnConfiguredAddress() {
+		this.contextRunner
+			.withPropertyValues("spring.ldap.embedded.base-dn:dc=spring,dc=org",
+					"spring.ldap.embedded.address:127.0.0.1")
+			.run((context) -> {
+				InMemoryDirectoryServer server = context.getBean(InMemoryDirectoryServer.class);
+				assertThat(server.getListenAddress()).isEqualTo(InetAddress.getByName("127.0.0.1"));
+				assertThat(context.getBean(LdapConnectionDetails.class).getUrls())
+					.containsExactly("ldap://127.0.0.1:" + server.getListenPort());
+				LdapTemplate ldapTemplate = context.getBean(LdapTemplate.class);
+				assertThat(ldapTemplate.list("ou=company1,c=Sweden,dc=spring,dc=org")).hasSize(4);
+			});
+	}
+
+	@Test
+	void ldapsListenerUsesConfiguredAddress() {
+		this.contextRunner
+			.withPropertyValues(sslBundleProperties("spring.ldap.embedded.ssl.bundle:test",
+					"spring.ldap.embedded.address:127.0.0.1"))
+			.run((context) -> {
+				InMemoryDirectoryServer server = context.getBean(InMemoryDirectoryServer.class);
+				InMemoryListenerConfig config = server.getConfig().getListenerConfigs().get(0);
+				assertThat(config.getListenerName()).isEqualTo("LDAPS");
+				assertThat(server.getListenAddress()).isEqualTo(InetAddress.getByName("127.0.0.1"));
 			});
 	}
 
@@ -384,6 +417,16 @@ class EmbeddedLdapAutoConfigurationTests {
 				assertThat(context).getFailure().hasMessageContaining("foo");
 				assertThat(context).getFailure().hasMessageContaining("cannot be found");
 			});
+	}
+
+	@Test
+	void shouldFailWhenSslBundleWithOptionsIsConfigured() {
+		this.contextRunner
+			.withPropertyValues(sslBundleProperties("spring.ldap.embedded.ssl.bundle:test",
+					"spring.ssl.bundle.jks.test.options.enabled-protocols=TLSv1.3"))
+			.run((context) -> assertThat(context).getFailure()
+				.hasRootCauseInstanceOf(IllegalStateException.class)
+				.hasRootCauseMessage("SSL options cannot be specified with embedded LDAP"));
 	}
 
 	@Test

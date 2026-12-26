@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.groovy.template.autoconfigure;
@@ -371,9 +372,9 @@ public class GroovyTemplateProperties {
 	}
 
 	/**
-	 * Apply the given properties to a {@link AbstractTemplateViewResolver}. Use Object in
-	 * signature to avoid runtime dependency on MVC, which means that the template engine
-	 * can be used in a non-web application.
+	 * Apply the given properties to an {@link AbstractTemplateViewResolver}. Use Object
+	 * in signature to avoid runtime dependency on MVC, which means that the template
+	 * engine can be used in a non-web application.
 	 * @param viewResolver the resolver to apply the properties to.
 	 */
 	public void applyToMvcViewResolver(Object viewResolver) {

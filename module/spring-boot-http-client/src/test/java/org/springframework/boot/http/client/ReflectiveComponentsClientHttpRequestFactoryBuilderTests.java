@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.client;
@@ -41,6 +42,10 @@ class ReflectiveComponentsClientHttpRequestFactoryBuilderTests
 			.isThrownBy(() -> getBuilder()
 				.build(HttpClientSettings.defaults().withInetAddressFilter(InetAddressFilter.externalAddresses())))
 			.withMessage("Unable to set InetAddress filter using reflection");
+	}
+
+	@Override
+	void filteredInetAddressWhenRedirected() throws Exception {
 	}
 
 	@Override

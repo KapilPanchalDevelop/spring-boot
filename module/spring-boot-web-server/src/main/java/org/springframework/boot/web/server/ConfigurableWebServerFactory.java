@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server;
@@ -75,6 +76,14 @@ public interface ConfigurableWebServerFactory extends WebServerFactory, ErrorPag
 	 * @param serverHeader the server header value
 	 */
 	void setServerHeader(@Nullable String serverHeader);
+
+	/**
+	 * Sets the forwarded request headers configuration.
+	 * @param forwardedRequestHeaders settings for forwarded request headers of
+	 * {@code null} if forwarded headers should not be considered.
+	 * @since 4.2.0
+	 */
+	void setForwardedRequestHeaders(@Nullable ForwardedRequestHeaders forwardedRequestHeaders);
 
 	/**
 	 * Sets the shutdown configuration that will be applied to the server.

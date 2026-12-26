@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.opentelemetry.autoconfigure.logging;
@@ -43,6 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link OpenTelemetryLoggingAutoConfiguration}.
  *
  * @author Moritz Halbritter
+ * @author Abdullah Alqahtani
  */
 class OpenTelemetryLoggingAutoConfigurationTests {
 
@@ -169,6 +171,14 @@ class OpenTelemetryLoggingAutoConfigurationTests {
 					.isInstanceOfSatisfying(ArrayBlockingQueue.class,
 							(queue) -> assertThat(queue.remainingCapacity()).isEqualTo(4096));
 			});
+	}
+
+	@Test
+	void shouldConfigureBatchLogRecordProcessorWithInfiniteExportTimeout() {
+		this.contextRunner
+			.withPropertyValues("management.opentelemetry.logging.export.timeout=" + Duration.ofNanos(Long.MAX_VALUE))
+			.run((context) -> assertThat(context.getBean(BatchLogRecordProcessor.class)).extracting("worker")
+				.hasFieldOrPropertyWithValue("exporterTimeoutNanos", Long.MAX_VALUE));
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.data.redis.docker.compose;
@@ -51,7 +52,7 @@ class RedisDockerComposeConnectionDetailsFactory
 
 		RedisDockerComposeConnectionDetails(RunningService service) {
 			super(service);
-			this.standalone = Standalone.of(service.host(), service.ports().get(REDIS_PORT));
+			this.standalone = Standalone.of(service.host(), service.ports().getTcp(REDIS_PORT));
 			this.sslBundle = getSslBundle(service);
 		}
 

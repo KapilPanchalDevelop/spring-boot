@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.context.properties.source;
@@ -671,6 +672,12 @@ public final class ConfigurationPropertyName implements Comparable<Configuration
 				return null;
 			}
 			throw new InvalidConfigurationPropertyNameException(name, Collections.singletonList('.'));
+		}
+		if (name.charAt(name.length() - 1) == '[') {
+			if (returnNullIfInvalid) {
+				return null;
+			}
+			throw new InvalidConfigurationPropertyNameException(name, Collections.singletonList('['));
 		}
 		Elements elements = new ElementsParser(name, '.', parserCapacity).parse();
 		for (int i = 0; i < elements.getSize(); i++) {

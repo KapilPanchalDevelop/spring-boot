@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.context.properties;
@@ -32,7 +33,7 @@ import org.springframework.util.function.SingletonSupplier;
  *   .asInt(Duration::getSeconds)
  *   .to(destination::setTimeoutSecs);
  * map.from(source::isEnabled)
- *   .whenFalse().
+ *   .whenFalse()
  *   .toCall(destination::disable);
  * </pre>
  * <p>

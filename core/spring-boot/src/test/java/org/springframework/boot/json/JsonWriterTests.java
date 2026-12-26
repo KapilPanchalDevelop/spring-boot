@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.json;
@@ -379,6 +380,19 @@ class JsonWriterTests {
 		}
 
 		@Test
+		void usingPairsWithName() {
+			Map<String, Object> map = new LinkedHashMap<>();
+			map.put("a", "A");
+			map.put("b", "B");
+			JsonWriter<Map<String, Object>> writer = JsonWriter.of((members) -> {
+				members.add("version", 1);
+				members.add("pairs").usingPairs(Map::forEach);
+			});
+			assertThat(writer.writeToString(map)).isEqualTo("""
+					{"version":1,"pairs":{"a":"A","b":"B"}}""");
+		}
+
+		@Test
 		void usingPairsWhenAlreadyDeclaredThrowsException() {
 			assertThatIllegalStateException().isThrownBy(() -> JsonWriter.of((
 					members) -> members.from(Collections.emptyMap()).usingPairs(Map::forEach).usingPairs(Map::forEach)))
@@ -566,6 +580,21 @@ class JsonWriterTests {
 			});
 			assertThat(writer.writeToString(Map.of("spring", "boot", "test", "test"))).isEqualTo("""
 					{"test":"test"}""");
+		}
+
+		@Test
+		void filteringMemberAfterEmptyNameSiblingInNestedMap() {
+			JsonWriter<Map<?, ?>> writer = JsonWriter.of((members) -> {
+				members.add();
+				members.applyingPathFilter((path) -> "payload.secret".equals(path.toString()));
+			});
+			Map<String, Object> inner = new LinkedHashMap<>();
+			inner.put("", "empty");
+			inner.put("secret", "s3cr3t");
+			Map<String, Object> outer = new LinkedHashMap<>();
+			outer.put("payload", inner);
+			assertThat(writer.writeToString(outer)).isEqualTo("""
+					{"payload":{"":"empty"}}""");
 		}
 
 	}

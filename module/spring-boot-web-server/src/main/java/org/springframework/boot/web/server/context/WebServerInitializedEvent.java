@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server.context;
@@ -39,7 +40,7 @@ public abstract class WebServerInitializedEvent extends ApplicationEvent {
 	public abstract WebServerApplicationContext getApplicationContext();
 
 	/**
-	 * Access the source of the event (an {@link WebServer}).
+	 * Access the source of the event (a {@link WebServer}).
 	 * @return the embedded web server
 	 */
 	@Override

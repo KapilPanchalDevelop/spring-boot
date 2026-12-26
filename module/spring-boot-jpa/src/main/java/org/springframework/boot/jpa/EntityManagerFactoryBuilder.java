@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jpa;
@@ -147,7 +148,7 @@ public class EntityManagerFactoryBuilder {
 	}
 
 	/**
-	 * Create a new {@link Builder} for a {@code EntityManagerFactory} using the settings
+	 * Create a new {@link Builder} for an {@code EntityManagerFactory} using the settings
 	 * of the given instance, and the given {@link DataSource}.
 	 * @param dataSource the data source to use
 	 * @return a builder to create an {@code EntityManagerFactory}

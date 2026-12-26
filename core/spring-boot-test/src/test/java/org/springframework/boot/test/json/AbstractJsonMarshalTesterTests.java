@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.test.json;
@@ -11,6 +12,7 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -72,7 +74,7 @@ abstract class AbstractJsonMarshalTesterTests {
 	@Test
 	void writeArrayShouldReturnJsonContent() throws Exception {
 		ResolvableType type = ResolvableTypes.get("arrayOfExampleObject");
-		ExampleObject[] value = new ExampleObject[] { OBJECT };
+		ExampleObject[] value = { OBJECT };
 		JsonContent<Object> content = createTester(type).write(value);
 		assertThat(content).isEqualToJson(ARRAY_JSON);
 	}
@@ -132,6 +134,14 @@ abstract class AbstractJsonMarshalTesterTests {
 		InputStream stream = new ByteArrayInputStream(JSON.getBytes());
 		AbstractJsonMarshalTester<Object> tester = createTester(TYPE);
 		assertThat(tester.read(stream)).isEqualTo(OBJECT);
+	}
+
+	@Test
+	void readInputStreamWhenContentIsNotAsciiShouldDecodeUtf8() throws Exception {
+		String json = "{\"name\":\"Spring äöü€\",\"age\":123}";
+		InputStream stream = new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8));
+		AbstractJsonMarshalTester<Object> tester = createTester(TYPE);
+		assertThat(tester.read(stream)).isEqualTo(createExampleObject("Spring äöü€", 123));
 	}
 
 	@Test

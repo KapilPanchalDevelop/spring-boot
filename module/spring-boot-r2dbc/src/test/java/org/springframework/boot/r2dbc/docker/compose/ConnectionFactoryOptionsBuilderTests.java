@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.r2dbc.docker.compose;
@@ -88,7 +89,7 @@ class ConnectionFactoryOptionsBuilderTests {
 	private RunningService mockService(int mappedPort, Map<String, String> labels) {
 		RunningService service = mock(RunningService.class);
 		ConnectionPorts ports = mock(ConnectionPorts.class);
-		given(ports.get(1234)).willReturn(mappedPort);
+		given(ports.getTcp(1234)).willReturn(mappedPort);
 		given(service.host()).willReturn("myhost");
 		given(service.ports()).willReturn(ports);
 		given(service.labels()).willReturn(labels);

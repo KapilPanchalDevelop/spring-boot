@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.kafka.autoconfigure;
@@ -15,7 +16,9 @@ import javax.net.ssl.SSLParameters;
 import org.apache.kafka.common.security.auth.SslEngineFactory;
 import org.jspecify.annotations.Nullable;
 
+import org.springframework.boot.context.properties.PropertyMapper;
 import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslOptions;
 import org.springframework.util.Assert;
 
 /**
@@ -47,9 +50,7 @@ public class SslBundleSslEngineFactory implements SslEngineFactory {
 
 	@Override
 	public SSLEngine createClientSslEngine(String peerHost, int peerPort, String endpointIdentification) {
-		SslBundle sslBundle = this.sslBundle;
-		Assert.state(sslBundle != null, "'sslBundle' must not be null");
-		SSLEngine sslEngine = sslBundle.createSslContext().createSSLEngine(peerHost, peerPort);
+		SSLEngine sslEngine = createSslEngine(peerHost, peerPort);
 		sslEngine.setUseClientMode(true);
 		SSLParameters sslParams = sslEngine.getSSLParameters();
 		sslParams.setEndpointIdentificationAlgorithm(endpointIdentification);
@@ -59,10 +60,19 @@ public class SslBundleSslEngineFactory implements SslEngineFactory {
 
 	@Override
 	public SSLEngine createServerSslEngine(String peerHost, int peerPort) {
+		SSLEngine sslEngine = createSslEngine(peerHost, peerPort);
+		sslEngine.setUseClientMode(false);
+		return sslEngine;
+	}
+
+	private SSLEngine createSslEngine(String peerHost, int peerPort) {
 		SslBundle sslBundle = this.sslBundle;
 		Assert.state(sslBundle != null, "'sslBundle' must not be null");
 		SSLEngine sslEngine = sslBundle.createSslContext().createSSLEngine(peerHost, peerPort);
-		sslEngine.setUseClientMode(false);
+		PropertyMapper map = PropertyMapper.get();
+		SslOptions options = sslBundle.getOptions();
+		map.from(options::getCiphers).to(sslEngine::setEnabledCipherSuites);
+		map.from(options.getEnabledProtocols()).to(sslEngine::setEnabledProtocols);
 		return sslEngine;
 	}
 

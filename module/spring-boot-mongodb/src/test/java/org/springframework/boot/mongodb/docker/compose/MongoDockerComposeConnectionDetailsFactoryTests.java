@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.mongodb.docker.compose;
@@ -10,6 +11,8 @@ import java.util.Map;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoCredential;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.springframework.boot.docker.compose.core.ConnectionPorts;
 import org.springframework.boot.docker.compose.core.RunningService;
@@ -58,6 +61,20 @@ class MongoDockerComposeConnectionDetailsFactoryTests {
 		assertThat(credential.getSource()).isEqualTo("admin");
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = { "my?db", "my%db", "my#db", "my+db", "my@db", "my:db", "my数据库" })
+	void createConnectionDetailsWhenDatabaseContainsReservedCharacters(String database) {
+		RunningService runningService = mockRunningService();
+		given(runningService.env()).willReturn(Map.of("MONGO_INITDB_ROOT_USERNAME", "root",
+				"MONGO_INITDB_ROOT_PASSWORD", "secret", "MONGO_INITDB_DATABASE", database));
+		ConnectionString connectionString = new MongoDockerComposeConnectionDetails(runningService)
+			.getConnectionString();
+		assertThat(connectionString.getDatabase()).isEqualTo(database);
+		MongoCredential credential = connectionString.getCredential();
+		assertThat(credential).isNotNull();
+		assertThat(credential.getSource()).isEqualTo("admin");
+	}
+
 	@Test
 	void createConnectionDetailsWithoutCredentials() {
 		RunningService runningService = mockRunningService();
@@ -75,7 +92,7 @@ class MongoDockerComposeConnectionDetailsFactoryTests {
 		ConnectionPorts connectionPorts = mock(ConnectionPorts.class);
 		given(service.ports()).willReturn(connectionPorts);
 		given(service.host()).willReturn("localhost");
-		given(connectionPorts.get(27017)).willReturn(30001);
+		given(connectionPorts.getTcp(27017)).willReturn(30001);
 		return service;
 	}
 

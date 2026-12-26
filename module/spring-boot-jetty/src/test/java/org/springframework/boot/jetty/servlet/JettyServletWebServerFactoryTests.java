@@ -1,11 +1,13 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jetty.servlet;
 
 import java.lang.reflect.Method;
 import java.net.InetAddress;
+import java.net.Socket;
 import java.nio.charset.Charset;
 import java.time.Duration;
 import java.util.Arrays;
@@ -58,6 +60,8 @@ import org.springframework.boot.testsupport.classpath.resources.ResourcePath;
 import org.springframework.boot.testsupport.classpath.resources.WithPackageResources;
 import org.springframework.boot.testsupport.system.CapturedOutput;
 import org.springframework.boot.web.server.Compression;
+import org.springframework.boot.web.server.ForwardedRequestHeaders;
+import org.springframework.boot.web.server.ForwardedRequestHeaders.Naming;
 import org.springframework.boot.web.server.GracefulShutdownResult;
 import org.springframework.boot.web.server.PortInUseException;
 import org.springframework.boot.web.server.Shutdown;
@@ -85,6 +89,7 @@ import static org.mockito.Mockito.mock;
  * @author Henri Kerola
  * @author Moritz Halbritter
  * @author Onur Kagan Ozcan
+ * @author WooSeung Kim
  */
 class JettyServletWebServerFactoryTests extends AbstractServletWebServerFactoryTests {
 
@@ -166,7 +171,7 @@ class JettyServletWebServerFactoryTests extends AbstractServletWebServerFactoryT
 	@Test
 	void jettyConfigurations() throws Exception {
 		JettyServletWebServerFactory factory = getFactory();
-		Configuration[] configurations = new Configuration[] { mockConfiguration(Configuration1.class),
+		Configuration[] configurations = { mockConfiguration(Configuration1.class),
 				mockConfiguration(Configuration2.class), mockConfiguration(Configuration3.class),
 				mockConfiguration(Configuration4.class) };
 		factory.setConfigurations(Arrays.asList(configurations[0], configurations[1]));
@@ -424,26 +429,36 @@ class JettyServletWebServerFactoryTests extends AbstractServletWebServerFactoryT
 	}
 
 	@Test
-	void useForwardHeaders() throws Exception {
+	@SuppressWarnings("removal")
+	void deprecatedUseForwardHeaders() throws Exception {
 		JettyServletWebServerFactory factory = getFactory();
 		factory.setUseForwardHeaders(true);
+		assertForwardHeaderIsUsed(factory);
+	}
+
+	@Test
+	@SuppressWarnings("removal")
+	void deprecatedUseForwardHeadersWhenFalse() {
+		JettyServletWebServerFactory factory = getFactory();
+		factory.setUseForwardHeaders(true);
+		assertThat(factory.isUseForwardHeaders()).isTrue();
+		factory.setUseForwardHeaders(false);
+		assertThat(factory.isUseForwardHeaders()).isFalse();
+		assertThat(factory.getForwardedRequestHeaders()).isNull();
+	}
+
+	@Test
+	void useForwardHeaders() throws Exception {
+		JettyServletWebServerFactory factory = getFactory();
+		factory.setForwardedRequestHeaders(new ForwardedRequestHeaders(Naming.X_FORWARDED, false));
 		assertForwardHeaderIsUsed(factory);
 	}
 
 	@Test
 	void useRfcForwardHeader() throws Exception {
 		JettyServletWebServerFactory factory = getFactory();
-		factory.setUseRfcForwardHeader(true);
+		factory.setForwardedRequestHeaders(new ForwardedRequestHeaders(Naming.RFC_7239, false));
 		assertRfcForwardHeaderIsUsed(factory);
-	}
-
-	@Test
-	void useForwardHeadersTakesPrecedenceOverUseRfcForwardHeader() throws Exception {
-		JettyServletWebServerFactory factory = getFactory();
-		factory.setUseForwardHeaders(true);
-		factory.setUseRfcForwardHeader(true);
-		assertForwardHeaderIsUsed(factory);
-		assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> assertRfcForwardHeaderIsUsed(factory));
 	}
 
 	@Test
@@ -582,6 +597,31 @@ class JettyServletWebServerFactoryTests extends AbstractServletWebServerFactoryT
 		assertThat(connectionLimit).extracting("_connectors")
 			.asInstanceOf(InstanceOfAssertFactories.list(AbstractConnector.class))
 			.hasSize(1);
+	}
+
+	@Test
+	@WithPackageResources("test.jks")
+	void shouldLimitConnectionsWhenMaxConnectionsIsSetAndSslIsEnabled(@ResourcePath("test.jks") String keyStore)
+			throws Exception {
+		Ssl ssl = new Ssl();
+		ssl.setKeyStore(keyStore);
+		ssl.setKeyStorePassword("secret");
+		ssl.setKeyPassword("password");
+		JettyServletWebServerFactory factory = getFactory();
+		factory.setSsl(ssl);
+		factory.setMaxConnections(1);
+		this.webServer = factory.getWebServer();
+		this.webServer.start();
+		Server server = ((JettyWebServer) this.webServer).getServer();
+		NetworkConnectionLimit connectionLimit = server.getBean(NetworkConnectionLimit.class);
+		AbstractConnector connector = (AbstractConnector) server.getConnectors()[0];
+		assertThat(connector.getBeans(NetworkConnectionLimit.class)).contains(connectionLimit);
+		try (Socket socket = new Socket("127.0.0.1", this.webServer.getPort())) {
+			Awaitility.await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
+				assertThat(connectionLimit.getNetworkConnectionCount()).isOne();
+				assertThat(connector.isAccepting()).isFalse();
+			});
+		}
 	}
 
 	@Override

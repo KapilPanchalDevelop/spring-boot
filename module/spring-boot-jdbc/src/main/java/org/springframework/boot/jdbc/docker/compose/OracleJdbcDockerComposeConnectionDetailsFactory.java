@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.jdbc.docker.compose;
@@ -49,7 +50,7 @@ abstract class OracleJdbcDockerComposeConnectionDetailsFactory
 		OracleJdbcDockerComposeConnectionDetails(RunningService service, String defaultDatabase) {
 			super(service);
 			this.environment = new OracleEnvironment(service.env(), defaultDatabase);
-			this.jdbcUrl = "jdbc:oracle:thin:@" + service.host() + ":" + service.ports().get(1521) + "/"
+			this.jdbcUrl = "jdbc:oracle:thin:@" + service.host() + ":" + service.ports().getTcp(1521) + "/"
 					+ this.environment.getDatabase() + getParameters(service);
 		}
 

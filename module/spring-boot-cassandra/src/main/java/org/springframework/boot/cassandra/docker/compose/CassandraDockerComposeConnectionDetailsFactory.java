@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.cassandra.docker.compose;
@@ -50,7 +51,7 @@ class CassandraDockerComposeConnectionDetailsFactory
 		CassandraDockerComposeConnectionDetails(RunningService service) {
 			super(service);
 			CassandraEnvironment cassandraEnvironment = new CassandraEnvironment(service.env());
-			this.contactPoints = List.of(new Node(service.host(), service.ports().get(CASSANDRA_PORT)));
+			this.contactPoints = List.of(new Node(service.host(), service.ports().getTcp(CASSANDRA_PORT)));
 			this.datacenter = cassandraEnvironment.getDatacenter();
 			this.sslBundle = getSslBundle(service);
 		}

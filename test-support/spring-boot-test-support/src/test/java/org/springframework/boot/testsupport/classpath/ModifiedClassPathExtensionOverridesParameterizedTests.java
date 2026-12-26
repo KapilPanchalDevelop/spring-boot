@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.testsupport.classpath;
@@ -43,7 +44,7 @@ class ModifiedClassPathExtensionOverridesParameterizedTests {
 	}
 
 	static Stream<Arguments> arrayParameter() {
-		Object[] types = new Object[] { ClassWithOverride.class };
+		Object[] types = { ClassWithOverride.class };
 		return Stream.of(Arguments.of(new Object[] { types }));
 	}
 

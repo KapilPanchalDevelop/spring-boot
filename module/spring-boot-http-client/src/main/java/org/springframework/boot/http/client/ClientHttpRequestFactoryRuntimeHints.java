@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.http.client;
@@ -93,7 +94,7 @@ class ClientHttpRequestFactoryRuntimeHints implements RuntimeHintsRegistrar {
 
 	private Field findField(Class<?> type, String name) {
 		Field field = ReflectionUtils.findField(type, name);
-		Assert.state(field != null, () -> "Unable to find field '%s' on %s".formatted(type.getName(), name));
+		Assert.state(field != null, () -> "Unable to find field '%s' on %s".formatted(name, type.getName()));
 		return field;
 	}
 

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.gradle.plugin;
@@ -85,7 +86,7 @@ class KotlinPluginActionIntegrationTests {
 		expectConfigurationCacheRequestedDeprecationWarning();
 		expectResolvableUsageIsAlreadyAllowedWarning();
 		String output = this.gradleBuild.build("compileAotJavaClasspath").getOutput();
-		assertThat(output).contains("org.jboss.logging" + File.separatorChar + "jboss-logging");
+		assertThat(output).contains(String.join(File.separator, "org", "jboss", "logging", "jboss-logging"));
 	}
 
 	@Test
@@ -93,7 +94,7 @@ class KotlinPluginActionIntegrationTests {
 		expectConfigurationCacheRequestedDeprecationWarning();
 		expectResolvableUsageIsAlreadyAllowedWarning();
 		String output = this.gradleBuild.build("compileAotTestJavaClasspath").getOutput();
-		assertThat(output).contains("org.jboss.logging" + File.separatorChar + "jboss-logging");
+		assertThat(output).contains(String.join(File.separator, "org", "jboss", "logging", "jboss-logging"));
 	}
 
 	private void expectConfigurationCacheRequestedDeprecationWarning() {

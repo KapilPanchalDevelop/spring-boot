@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.security.autoconfigure.actuate.web.reactive;
@@ -161,6 +162,15 @@ class EndpointRequestTests {
 				WebServerNamespace.MANAGEMENT);
 		assertMatcher.matches("/");
 		assertMatcher.doesNotMatch("/foo");
+	}
+
+	@Test
+	void toLinksWhenBasePathIsSlashShouldNotMatch() {
+		ServerWebExchangeMatcher matcher = EndpointRequest.toLinks();
+		RequestMatcherAssert assertMatcher = assertMatcher(matcher, "/");
+		assertMatcher.doesNotMatch("/actuator/foo");
+		assertMatcher.doesNotMatch("/actuator/bar");
+		assertMatcher.doesNotMatch("/");
 	}
 
 	@Test

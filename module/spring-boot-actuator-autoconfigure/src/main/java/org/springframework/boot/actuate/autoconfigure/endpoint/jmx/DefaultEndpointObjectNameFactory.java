@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.autoconfigure.endpoint.jmx;
@@ -19,7 +20,7 @@ import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
 /**
- * A {@link EndpointObjectNameFactory} that generates standard {@link ObjectName} for
+ * An {@link EndpointObjectNameFactory} that generates standard {@link ObjectName} for
  * Actuator's endpoints.
  *
  * @author Stephane Nicoll

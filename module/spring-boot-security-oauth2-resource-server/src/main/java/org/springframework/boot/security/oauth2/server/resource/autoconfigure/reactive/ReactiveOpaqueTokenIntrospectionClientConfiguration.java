@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.security.oauth2.server.resource.autoconfigure.reactive;
@@ -17,7 +18,7 @@ import org.springframework.util.Assert;
 import org.springframework.web.reactive.function.client.WebClient;
 
 /**
- * Configures an {@link ReactiveOpaqueTokenIntrospector} when a token introspection
+ * Configures a {@link ReactiveOpaqueTokenIntrospector} when a token introspection
  * endpoint is available.
  *
  * @author Madhura Bhave

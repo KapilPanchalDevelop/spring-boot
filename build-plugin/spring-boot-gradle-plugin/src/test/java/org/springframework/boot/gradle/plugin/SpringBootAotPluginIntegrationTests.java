@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.gradle.plugin;
@@ -79,13 +80,13 @@ class SpringBootAotPluginIntegrationTests {
 	@TestTemplate
 	void processAotHasTransitiveRuntimeDependenciesOnItsClasspath() {
 		String output = this.gradleBuild.build("processAotClasspath").getOutput();
-		assertThat(output).contains("org.jboss.logging" + File.separatorChar + "jboss-logging");
+		assertThat(output).contains(String.join(File.separator, List.of("org", "jboss", "logging", "jboss-logging")));
 	}
 
 	@TestTemplate
 	void processTestAotHasTransitiveRuntimeDependenciesOnItsClasspath() {
 		String output = this.gradleBuild.build("processTestAotClasspath").getOutput();
-		assertThat(output).contains("org.jboss.logging" + File.separatorChar + "jboss-logging");
+		assertThat(output).contains(String.join(File.separator, List.of("org", "jboss", "logging", "jboss-logging")));
 	}
 
 	@TestTemplate

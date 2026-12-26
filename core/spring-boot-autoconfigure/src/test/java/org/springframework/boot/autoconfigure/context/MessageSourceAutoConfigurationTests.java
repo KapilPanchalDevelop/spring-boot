@@ -1,9 +1,11 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.autoconfigure.context;
 
+import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -18,6 +20,7 @@ import org.springframework.aot.hint.RuntimeHints;
 import org.springframework.aot.hint.predicate.RuntimeHintsPredicates;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration.MessageSourceRuntimeHints;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.ContextConsumer;
@@ -30,6 +33,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.core.io.ClassPathResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.then;
@@ -46,6 +50,7 @@ import static org.mockito.Mockito.mock;
  * @author Misagh Moayyed
  * @author Phillip Webb
  * @author Henrique (henriquejsza)
+ * @author Tanishq Choudhary
  */
 class MessageSourceAutoConfigurationTests {
 
@@ -115,6 +120,22 @@ class MessageSourceAutoConfigurationTests {
 	}
 
 	@Test
+	@WithResource(name = "test/isolated-messages.properties", content = "foo=bar")
+	void propertiesBundleIsDetectedAfterPreviousContextCouldNotLoadIt() throws IOException {
+		ApplicationContextRunner runner = this.contextRunner
+			.withPropertyValues("spring.messages.basename=test/isolated-messages");
+		try (FilteredClassLoader classLoader = new FilteredClassLoader(
+				new ClassPathResource("test/isolated-messages.properties"))) {
+			runner.withClassLoader(classLoader)
+				.run((context) -> assertThat(context).doesNotHaveBean(ResourceBundleMessageSource.class));
+		}
+		runner.run((context) -> {
+			assertThat(context).hasSingleBean(ResourceBundleMessageSource.class);
+			assertThat(context.getMessage("foo", null, Locale.UK)).isEqualTo("bar");
+		});
+	}
+
+	@Test
 	@WithTestSwedishPropertiesResource
 	void testEncodingWorks() {
 		this.contextRunner.withPropertyValues("spring.messages.basename=test/swedish")
@@ -158,6 +179,29 @@ class MessageSourceAutoConfigurationTests {
 
 	@Test
 	@WithTestMessagesPropertiesResource
+	@WithTestMessages2PropertiesResource
+	void testMultipleMessageSourceCreatedWithIndexedBasename() {
+		this.contextRunner
+			.withPropertyValues("spring.messages.basename[0]=test/messages",
+					"spring.messages.basename[1]=test/messages2")
+			.run((context) -> {
+				assertThat(context.getMessage("foo", null, "Foo message", Locale.UK)).isEqualTo("bar");
+				assertThat(context.getMessage("foo-foo", null, "Foo-Foo message", Locale.UK)).isEqualTo("bar-bar");
+			});
+	}
+
+	@Test
+	@WithResource(name = "test/my messages.properties", content = "foo=bar")
+	void testMultipleMessageSourceCreatedWithSpacesInBasename() {
+		this.contextRunner.withPropertyValues("spring.messages.basename=test/my messages, test/messages2")
+			.run((context) -> {
+				assertThat(context).hasSingleBean(MessageSource.class);
+				assertThat(context.getMessage("foo", null, "Foo message", Locale.UK)).isEqualTo("bar");
+			});
+	}
+
+	@Test
+	@WithTestMessagesPropertiesResource
 	@Disabled("Expected to fail per gh-1075")
 	@WithResource(name = "application-switch-messages.properties", content = "spring.messages.basename:test/messages")
 	void testMessageSourceFromPropertySourceAnnotation() {
@@ -173,6 +217,17 @@ class MessageSourceAutoConfigurationTests {
 			.withPropertyValues("spring.messages.basename=test/messages",
 					"spring.messages.common-messages=classpath:test/common-messages.properties")
 			.run((context) -> assertThat(context.getMessage("hello", null, "Hello!", Locale.UK)).isEqualTo("world"));
+	}
+
+	@Test
+	@WithTestMessagesPropertiesResource
+	@WithResource(name = "test/common-messages.properties", content = "hello=Some text with some swedish öäå!")
+	void testCommonMessagesEncodingWorks() {
+		this.contextRunner
+			.withPropertyValues("spring.messages.basename=test/messages",
+					"spring.messages.common-messages=classpath:test/common-messages.properties")
+			.run((context) -> assertThat(context.getMessage("hello", null, "Hello!", Locale.UK))
+				.isEqualTo("Some text with some swedish öäå!"));
 	}
 
 	@Test

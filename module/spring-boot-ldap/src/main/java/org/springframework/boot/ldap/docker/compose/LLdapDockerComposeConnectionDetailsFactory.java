@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.ldap.docker.compose;
@@ -55,10 +56,11 @@ class LLdapDockerComposeConnectionDetailsFactory extends DockerComposeConnection
 			String ldapPort = usesTls ? getFromEnv(env, "LLDAP_LDAPS_OPTIONS__PORT", "6360")
 					: getFromEnv(env, "LLDAP_LDAP_PORT", "3890");
 			this.urls = new String[] { "%s://%s:%d".formatted(usesTls ? "ldaps" : "ldap", service.host(),
-					service.ports().get(Integer.parseInt(ldapPort))) };
+					service.ports().getTcp(Integer.parseInt(ldapPort))) };
 			this.base = getFromEnv(env, "LLDAP_LDAP_BASE_DN", "dc=example,dc=com");
 			this.password = getFromEnv(env, "LLDAP_LDAP_USER_PASS", "password");
-			this.username = "cn=admin,ou=people,%s".formatted(this.base);
+			String userId = getFromEnv(env, "LLDAP_LDAP_USER_DN", "admin");
+			this.username = "cn=%s,ou=people,%s".formatted(userId, this.base);
 		}
 
 		private static String getFromEnv(Map<String, @Nullable String> env, String key, String defaultValue) {

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.health.actuate.endpoint;
@@ -185,6 +186,16 @@ abstract class HealthEndpointSupportTests<E extends HealthEndpointSupport<H, D>,
 		R registry = createRegistry("test", createCompositeContributor(Collections.emptyMap()));
 		Result<D> result = create(registry, this.groups).getResult(ApiVersion.V3, null, SecurityContext.NONE, false,
 				"missing");
+		assertThat(result).isNull();
+	}
+
+	@Test
+	void getResultWhenNestedPathDoesNotExistReturnsNull() {
+		Map<String, C> contributors = new LinkedHashMap<>();
+		contributors.put("spring", createContributor(this.up));
+		R registry = createRegistry("test", createCompositeContributor(contributors));
+		Result<D> result = create(registry, this.groups).getResult(ApiVersion.V3, null, SecurityContext.NONE, false,
+				"missing", "spring");
 		assertThat(result).isNull();
 	}
 

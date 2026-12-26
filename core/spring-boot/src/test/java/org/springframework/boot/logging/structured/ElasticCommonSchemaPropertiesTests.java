@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.logging.structured;
@@ -76,6 +77,23 @@ class ElasticCommonSchemaPropertiesTests {
 				    }
 				  }
 				}""".replaceAll("\\s+", ""));
+	}
+
+	@Test
+	void addToJsonMembersWhenNoNodeNameDoesNotAddNode() {
+		ElasticCommonSchemaProperties properties = new ElasticCommonSchemaProperties(
+				new Service("spring", "1.2.3", "prod", null));
+		JsonWriter<ElasticCommonSchemaProperties> writer = JsonWriter.of(properties::jsonMembers);
+		assertThat(writer.writeToString(properties)).isEqualTo("""
+				{"service":{"name":"spring","version":"1.2.3","environment":"prod"}}""");
+	}
+
+	@Test
+	void addToJsonMembersWhenNoServiceValuesDoesNotAddService() {
+		ElasticCommonSchemaProperties properties = new ElasticCommonSchemaProperties(
+				new Service(null, null, null, null));
+		JsonWriter<ElasticCommonSchemaProperties> writer = JsonWriter.of(properties::jsonMembers);
+		assertThat(writer.writeToString(properties)).isEqualTo("{}");
 	}
 
 	@Test

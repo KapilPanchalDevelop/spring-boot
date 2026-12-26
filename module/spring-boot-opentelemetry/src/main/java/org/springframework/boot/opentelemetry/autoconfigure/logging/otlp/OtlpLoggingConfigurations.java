@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.opentelemetry.autoconfigure.logging.otlp;
@@ -96,7 +97,7 @@ final class OtlpLoggingConfigurations {
 			@Override
 			public String getUrl(Transport transport) {
 				Assert.state(transport == this.properties.getTransport(),
-						"Requested transport %s doesn't match configured transport %s".formatted(transport,
+						() -> "Requested transport %s doesn't match configured transport %s".formatted(transport,
 								this.properties.getTransport()));
 				String path = (transport == Transport.HTTP) ? "v1/logs" : null;
 				String endpoint = this.otlpProperties.resolveEndpoint(this.properties.getEndpoint(), path);
@@ -175,6 +176,8 @@ final class OtlpLoggingConfigurations {
 				SslContextConfigurer sslContextConfigurer) {
 			SslBundle sslBundle = connectionDetails.getSslBundle();
 			if (sslBundle != null) {
+				Assert.state(!sslBundle.getOptions().isSpecified(),
+						"SSL options cannot be specified with OTLP logging");
 				SSLContext sslContext = sslBundle.createSslContext();
 				X509TrustManager trustManager = extractTrustManager(sslBundle);
 				sslContextConfigurer.configure(sslContext, trustManager);

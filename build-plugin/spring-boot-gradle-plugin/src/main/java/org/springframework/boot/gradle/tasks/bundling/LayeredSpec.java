@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.gradle.tasks.bundling;
@@ -225,7 +226,7 @@ public abstract class LayeredSpec {
 		 * @param patterns the patterns to be excluded
 		 */
 		public void exclude(String... patterns) {
-			this.includes.addAll(Arrays.asList(patterns));
+			this.excludes.addAll(Arrays.asList(patterns));
 		}
 
 		<T> ContentSelector<T> asSelector(Function<String, ContentFilter<T>> filterFactory) {

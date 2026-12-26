@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.devtools.restart;
@@ -183,7 +184,7 @@ class RestarterTests {
 	void getInitialUrls() throws Exception {
 		Restarter.clearInstance();
 		RestartInitializer initializer = mock(RestartInitializer.class);
-		URL[] urls = new URL[] { new URL("file:/proj/module-a.jar!/") };
+		URL[] urls = { new URL("file:/proj/module-a.jar!/") };
 		given(initializer.getInitialUrls(any(Thread.class))).willReturn(urls);
 		Restarter.initialize(new String[0], false, initializer, false);
 		assertThat(Restarter.getInstance().getInitialUrls()).isEqualTo(urls);

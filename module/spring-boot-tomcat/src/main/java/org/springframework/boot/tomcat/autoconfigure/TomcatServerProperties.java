@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.tomcat.autoconfigure;
@@ -150,6 +151,12 @@ public class TomcatServerProperties {
 	 * the container. A value of less than 0 means no limit.
 	 */
 	private int maxParameterCount = 1000;
+
+	/**
+	 * Maximum number of locales that will be parsed from the Accept-Language header of a
+	 * request. A value of less than 0 means no limit.
+	 */
+	private int maxLocaleCount = 10;
 
 	/**
 	 * Whether to use APR.
@@ -354,6 +361,14 @@ public class TomcatServerProperties {
 
 	public void setMaxParameterCount(int maxParameterCount) {
 		this.maxParameterCount = maxParameterCount;
+	}
+
+	public int getMaxLocaleCount() {
+		return this.maxLocaleCount;
+	}
+
+	public void setMaxLocaleCount(int maxLocaleCount) {
+		this.maxLocaleCount = maxLocaleCount;
 	}
 
 	public UseApr getUseApr() {

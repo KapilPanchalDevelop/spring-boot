@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.rabbitmq.docker.compose;
@@ -61,7 +62,7 @@ class RabbitMqDockerComposeConnectionDetailsFactory
 			this.environment = new RabbitMqEnvironment(service.env());
 			this.sslBundle = getSslBundle(service);
 			int containerPort = (this.sslBundle != null) ? RABBITMQ_TLS_PORT : RABBITMQ_PORT;
-			this.addresses = List.of(new Address(service.host(), service.ports().get(containerPort)));
+			this.addresses = List.of(new Address(service.host(), service.ports().getTcp(containerPort)));
 		}
 
 		@Override

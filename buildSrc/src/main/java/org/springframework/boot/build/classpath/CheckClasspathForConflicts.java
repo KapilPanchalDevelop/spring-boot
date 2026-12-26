@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.classpath;
@@ -90,7 +91,7 @@ public abstract class CheckClasspathForConflicts extends DefaultTask {
 	private static final class ClasspathContents {
 
 		private static final Set<String> IGNORED_NAMES = new HashSet<>(Arrays.asList("about.html", "changelog.txt",
-				"LICENSE", "license.txt", "module-info.class", "notice.txt", "readme.txt"));
+				"LICENSE", "license.txt", "module-info.class", "NOTICE", "notice.txt", "readme.txt"));
 
 		private final Map<String, List<String>> classpathContents = new HashMap<>();
 

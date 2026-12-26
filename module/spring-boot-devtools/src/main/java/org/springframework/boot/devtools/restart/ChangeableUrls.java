@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.devtools.restart;
@@ -170,7 +171,7 @@ final class ChangeableUrls implements Iterable<URL> {
 	}
 
 	static ChangeableUrls fromUrls(Collection<URL> urls) {
-		return fromUrls(new ArrayList<>(urls).toArray(new URL[urls.size()]));
+		return fromUrls(urls.toArray(URL[]::new));
 	}
 
 	static ChangeableUrls fromUrls(URL... urls) {

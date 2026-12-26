@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build;
@@ -47,6 +48,10 @@ public abstract class SyncAppSource extends DefaultTask {
 			copySpec.into(getDestinationDirectory());
 			copySpec.filter((line) -> line.replace("id \"org.springframework.boot\"",
 					"id \"org.springframework.boot\" version \"" + getPluginVersion().get() + "\""));
+			copySpec.filter((line) -> line.replace(
+					"classpath(enforcedPlatform(\"org.springframework.boot:spring-boot-dependencies\"))",
+					"classpath(enforcedPlatform(\"org.springframework.boot:spring-boot-dependencies:"
+							+ getPluginVersion().get() + "\"))"));
 		});
 	}
 

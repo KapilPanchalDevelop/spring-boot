@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.web.server;
@@ -136,7 +137,8 @@ public final class WebServerSslBundle implements SslBundle {
 	private static SslStoreBundle createStoreBundle(Ssl ssl) {
 		KeyStore keyStore = createKeyStore(ssl);
 		KeyStore trustStore = createTrustStore(ssl);
-		return new WebServerSslStoreBundle(keyStore, trustStore, ssl.getKeyStorePassword());
+		String keyStorePassword = hasPemKeyStoreProperties(ssl) ? null : ssl.getKeyStorePassword();
+		return new WebServerSslStoreBundle(keyStore, trustStore, keyStorePassword);
 	}
 
 	private static @Nullable KeyStore createKeyStore(Ssl ssl) {

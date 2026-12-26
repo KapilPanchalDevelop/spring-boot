@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.configurationprocessor.fieldvalues;
@@ -12,7 +13,7 @@ import javax.lang.model.element.TypeElement;
 import org.springframework.boot.configurationprocessor.fieldvalues.javac.JavaCompilerFieldValuesParser;
 
 /**
- * Parser which can be used to obtain the field values from an {@link TypeElement}.
+ * Parser which can be used to obtain the field values from a {@link TypeElement}.
  *
  * @author Phillip Webb
  * @since 1.1.2

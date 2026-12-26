@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.audit.listener;
@@ -12,7 +13,7 @@ import org.springframework.boot.actuate.audit.AuditEventRepository;
 
 /**
  * The default {@link AbstractAuditListener} implementation. Listens for
- * {@link AuditApplicationEvent}s and stores them in a {@link AuditEventRepository}.
+ * {@link AuditApplicationEvent}s and stores them in an {@link AuditEventRepository}.
  *
  * @author Dave Syer
  * @author Stephane Nicoll

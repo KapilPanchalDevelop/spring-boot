@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.actuate.audit;
@@ -23,7 +24,7 @@ import org.springframework.util.Assert;
  * agent carried out an action of a particular type. This object records the details of
  * such an event.
  * <p>
- * Users can inject a {@link AuditEventRepository} to publish their own events or
+ * Users can inject an {@link AuditEventRepository} to publish their own events or
  * alternatively use Spring's {@link ApplicationEventPublisher} (usually obtained by
  * implementing {@link ApplicationEventPublisherAware}) to publish AuditApplicationEvents
  * (wrappers for AuditEvent).

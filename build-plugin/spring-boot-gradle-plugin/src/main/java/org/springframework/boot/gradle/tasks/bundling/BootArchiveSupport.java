@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.gradle.tasks.bundling;
@@ -40,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 class BootArchiveSupport {
 
-	private static final byte[] ZIP_FILE_HEADER = new byte[] { 'P', 'K', 3, 4 };
+	private static final byte[] ZIP_FILE_HEADER = { 'P', 'K', 3, 4 };
 
 	private static final String UNSPECIFIED_VERSION = "unspecified";
 

@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.testing;
@@ -148,7 +149,19 @@ class TestFailuresPluginIntegrationTests {
 			writer.println("}");
 			writer.println();
 			writer.println("repositories {");
-			writer.println("	mavenCentral()");
+			String mavenCentralMirrorUrl = System.getenv("MAVEN_CENTRAL_MIRROR_URL");
+			if (mavenCentralMirrorUrl != null) {
+				writer.println("    maven {");
+				writer.println("        url = \"" + mavenCentralMirrorUrl + "\"");
+				writer.println("        credentials {");
+				writer.println("            username = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_USERNAME") + "\"");
+				writer.println("            password = \"" + System.getenv("MAVEN_CENTRAL_MIRROR_PASSWORD") + "\"");
+				writer.println("        }");
+				writer.println("    }");
+			}
+			else {
+				writer.println("    mavenCentral()");
+			}
 			writer.println("}");
 			writer.println();
 			writer.println("dependencies {");

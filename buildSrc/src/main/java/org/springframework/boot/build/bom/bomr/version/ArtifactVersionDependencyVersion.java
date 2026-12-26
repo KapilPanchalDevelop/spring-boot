@@ -1,5 +1,6 @@
 /*
- * Copyright 2012-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.boot.build.bom.bomr.version;
@@ -100,17 +101,24 @@ class ArtifactVersionDependencyVersion extends AbstractDependencyVersion {
 				&& this.artifactVersion.getIncrementalVersion() == other.getIncrementalVersion();
 	}
 
-	private boolean isSnapshot() {
+	protected boolean isSnapshot() {
 		return "SNAPSHOT".equals(this.artifactVersion.getQualifier())
 				|| "BUILD".equals(this.artifactVersion.getQualifier());
 	}
 
+	/**
+	 * Return the version of the release this version is for, without any qualifier.
+	 * @return the release version
+	 */
+	protected String getReleaseVersion() {
+		return this.artifactVersion.getMajorVersion() + "." + this.artifactVersion.getMinorVersion() + "."
+				+ this.artifactVersion.getIncrementalVersion();
+	}
+
 	@Override
 	public boolean isSnapshotFor(DependencyVersion candidate) {
-		if (!isSnapshot() || !(candidate instanceof ArtifactVersionDependencyVersion)) {
-			return false;
-		}
-		return sameMajorMinorIncremental(((ArtifactVersionDependencyVersion) candidate).artifactVersion);
+		return isSnapshot() && candidate instanceof ArtifactVersionDependencyVersion other
+				&& getReleaseVersion().equals(other.getReleaseVersion());
 	}
 
 	@Override
