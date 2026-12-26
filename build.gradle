@@ -18,8 +18,8 @@ subprojects {
 	apply plugin: "org.springframework.boot.conventions"
 
 	repositories {
-		mavenLocal()
 		mavenCentral()
+		mavenLocal()
 		maven {
 			name = "Shibboleth Releases"
 			url = "https://build.shibboleth.net/nexus/content/repositories/releases"

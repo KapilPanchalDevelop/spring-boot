@@ -2,5 +2,5 @@ root=true
 
 [*.{groovy,java,kt,xml}]
 indent_style = tab
-indent_size = 4
-continuation_indent_size = 8
+indent_size = 2
+continuation_indent_size = 4
